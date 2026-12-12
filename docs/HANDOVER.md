@@ -22,6 +22,13 @@
 | 5 | Today's PR (migrations 027–029) deploys and breaks, with **nobody around** | Merge it today only if someone can check after the deploy (sign in, post, repost, the Emergency screen). Otherwise merge it first thing on the 18th | Solomon + Kim |
 | 6 | Testers on the live site report abuse or press Emergency, and **nobody sees it** | At least two moderators with the role on the live site. Someone checks Admin → Reports and Alerts every few days during exams | team |
 
+### Outage, morning of Sat 12 Dec (cause not yet known)
+- **What happened:** all of us devs, on different networks, got the app's "Can't reach Hatua — Check your data or Wi-Fi" screen in the morning. We don't know whether other users were hit. That screen shows when `/api/me` fails with anything but a 401 (no answer, a 5xx, or a Cloudflare 52x), so **the server side was down**, not our connections.
+- **Recovered by itself:** by 21:11 UTC (00:11 Kenya time, 13 Dec) the site and `/api/health` answered normally (`"db":"up"`), about 0.8–0.9 s per page. Sessions survived, as designed.
+- **Find the cause (Kim, before the 18th):** Uptime Kuma history (exact down/up times; if there is no history, risk 1 above isn't done yet); on the server, `uptime` (a reboot this morning means power), `docker compose ps` (a container with a much shorter "Up" time restarted), `cd /opt/nextup && docker compose logs --since 48h hatua-api caddy | grep -iE "error|exit|killed|oom"`; the Cloudflare dashboard (521/522 means Cloudflare couldn't reach the campus server: power or the KENET link). Write the cause here.
+- **If it was power or the link:** this is the "Power" and "Uplink" items in CLAUDE.md section 12 (Operations). Agree who restarts the server out of hours, and check that `/opt/nextup/compose.yml` (the shared server file, not in this repo) gives `hatua-api`, `hatua-web` and the database `restart: unless-stopped` and that Docker starts on boot, so the app comes back by itself after a power cut.
+- **Misleading message (fix on the 18th, small):** the screen blamed everyone's data or Wi-Fi when the server was down, so users will blame their phones and give up. In `apps/web/src/App.tsx` (`Unreachable`) and `apps/web/src/lib/auth.tsx`: if the phone is offline (`navigator.onLine === false`), keep "Check your data or Wi-Fi"; if it is online and the server doesn't answer or returns a 5xx, say "Hatua is having trouble right now. You're still signed in; we'll keep trying."
+
 ### On 18 Dec, in this order (each item stops launch if it fails)
 1. **Back up the database**, then merge and deploy anything waiting. Check the site the same day.
 2. **Email limits:** Resend's daily cap is shared with the other site. Launch day means thousands of sign-in codes, and once the cap is hit **nobody can sign in**. Move to a paid plan, or a plan with no low daily cap, and send a test to a student inbox (`docs/email.md`).
@@ -30,6 +37,7 @@
 5. **Push notifications:** check that the VAPID keys are set in `/opt/nextup/env/hatua.env`. Without them, the emergency push and urgent pushes never arrive.
 6. **Phone test results** (#44): if code emails land in spam or students get signed out, fix that before anything else.
 7. `npm audit --omit=dev`, then a final restore test (#40).
+8. **12 Dec outage:** the cause is written above, and the fix is in place if it was power or a crash. Ship the "Hatua is having trouble" wording (not launch-blocking on its own).
 
 ### Launch day (20 Dec)
 - One person watches the API log (`docker compose logs -f hatua-api`) for `EMAIL IS NOT WORKING` and for `rate_limited`.
