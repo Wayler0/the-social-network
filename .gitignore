@@ -11,3 +11,8 @@ coverage/
 # Backup working folders (database dumps, restores, practice repository) — never commit
 /backups/
 .vite/
+
+# Local junk (added 2026-12-14)
+.~lock.*#
+/WhatsApp Image *
+/WhatsApp Unknown *
