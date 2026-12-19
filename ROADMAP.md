@@ -11,6 +11,32 @@
 
 ---
 
+## Status — Sat 19 Dec 2026
+
+**Done today** (pull requests #83 to #92, all merged to `main`, CI green):
+- **Shorter text:** no subtitle under page titles (#83); fewer words on the registration, Profile (#86) and New group (#91) screens.
+- **Courses:** members pick from the university's course list, with search; year of study runs to the course's last year (PhD 4 years). Members with an unlisted course pick again once (#84, migration 030).
+- **PK's 4 small changes:** photo posts without a caption, a Blocked members list, event posters in the feed, total likes on profiles (#85, carried to `main` in #87, migration 031).
+- **Settings:** a short list where each group opens its own page (Account, Appearance, Privacy and safety, Help); clearer Delete account warning (#87).
+- **Profiles:** posts show as a grid of small previews on every profile (#88).
+- **New logo:** white curled h on navy, in every app icon and the link preview (#89).
+- **Bottom bar:** Channels (coming soon, h-with-waves icon) in place of Discover; Discover now opens from Home's search; Reels icon is an eye around a play triangle (#90).
+- **Sign-in agreement:** new members tick "I agree" before the code is sent; earlier members agree once on their next visit (#92, migration 032).
+
+**Decided today (build after launch):**
+- **Channels design** (meeting drawing): one up-arrow post button only; owners see the All, Videos, Polls and Posts tabs too, with the post bar pinned under them; a "Write to your followers" box replaces Blog, and no separate camera button (the paperclip attaches polls, videos, audio and images); videos over 2 minutes are stopped when picked.
+- **Messages icon** (paper plane on Home's top bar): waits for chat in v0.2, mid-January, as decided 26 Nov.
+
+**Still to do before launch** (issues still open on GitHub):
+- Pilot bug fixes (#28).
+- Security check: only ports 80/443 open, rate limits, admin access (#15).
+- Encrypted nightly backups (#36) and a real restore test (#40).
+- Uptime monitoring and alerts (#39).
+- Final deploy (#40); seed groups, office accounts and Today board posts (#15).
+- **Sun 20 Dec:** announce in class groups, IEEE, ISACA and the student council (#15).
+
+**After launch, from PK's 19 Dec list:** say which post options to remove from post details; refine Home and post sharing; dark theme redesign; Channels (tabs, post bar, polls, video, audio, blogs); reels upload and testing; chat password; referral and creator monetization, Premium, earnings dashboard; verified badges. Chat screenshot permission can't work as described in a web app (only a native app can partly block screenshots).
+
 ## Status — Wed 25 Nov 2026, evening
 
 **Merged today after the morning status:** moving up a year (019), story likes (020), story backgrounds (022), Follow button on posts, privacy policy and terms pages, link previews, profile photo + photo editor. Feedback prompt (021) is in PR #73.
