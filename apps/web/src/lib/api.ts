@@ -63,7 +63,7 @@ function mockNewMe(email: string): Me {
     memberType: check.ok && check.memberType === 'staff' ? 'staff' : null,
     name: null, photoUrl: null, course: null, yearOfStudy: null, graduationYear: null,
     memberNumber: null, memberNumberStatus: 'unverified', isUnder18: null,
-    badges: [], isAdmin: false, profileComplete: false,
+    badges: [], isAdmin: false, profileComplete: false, termsAcceptedAt: new Date().toISOString(),
   };
 }
 
@@ -133,3 +133,9 @@ export async function disputeMemberNumber(memberNumber: string, details: string)
   if (MOCK) { await wait(400); return; }
   return call('POST', '/api/me/member-number-dispute', { memberNumber, details });
 }
+
+/** "I agree to the Terms and Privacy policy" (sign-in checkbox, or the one-time prompt for earlier members). */
+export const acceptTerms = async (): Promise<Me> => {
+  if (MOCK) { const me = mockRead(); if (!me) throw new ApiError('Please sign in.', 401, 'not_signed_in'); const next = { ...me, termsAcceptedAt: new Date().toISOString() }; mockWrite(next); return next; }
+  return call<Me>('POST', '/api/me/accept-terms');
+};

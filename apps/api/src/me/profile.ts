@@ -25,12 +25,13 @@ export type MeRow = {
   course_in_list?: boolean | null;
   /** How many years the member's course runs, when it is on the list. */
   programme_years?: number | null;
+  terms_accepted_at?: Date | null;
 };
 
 const ME_SQL = `
   select u.id, c.slug as campus_slug, c.name as campus_name, u.email, u.member_type, u.name, u.photo_url, u.photo_image_id,
          u.course, u.year_of_study, u.graduation_year, u.member_number, u.member_number_status, u.is_under_18, u.interests,
-         u.member_number_normalised, c.reg_number_pattern, u.year_check_from, u.personal_email,
+         u.member_number_normalised, c.reg_number_pattern, u.year_check_from, u.personal_email, u.terms_accepted_at,
          exists (select 1 from programmes p where p.campus_id = u.campus_id) as campus_has_programmes,
          case when u.course is null then null else pr.id is not null end as course_in_list,
          pr.years as programme_years,
@@ -99,6 +100,8 @@ export function meBody(u: MeRow) {
     courseNeedsFix: courseNeedsFix(u),
     /** Third day in the app and no feedback yet: show the "Enjoying it?" prompt. */
     askFeedback: Boolean(u.ask_feedback) && profileComplete(u),
+    /** When they agreed to the Terms and Privacy policy; null: the app asks them before anything else. */
+    termsAcceptedAt: u.terms_accepted_at ? u.terms_accepted_at.toISOString() : null,
     /** Moved up a year automatically: the app asks them to confirm. Null when nothing to ask. */
     yearCheck: u.year_check_from != null && isStudent(u.member_type) && u.year_of_study != null
       ? { from: u.year_check_from, to: u.year_of_study } : null,

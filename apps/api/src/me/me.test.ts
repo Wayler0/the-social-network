@@ -109,7 +109,7 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
       id: m.id, campus: { slug: expect.any(String), name: expect.any(String) }, email: m.email, personalEmail: null, memberType: 'continuing',
       name: null, photoUrl: null, course: null, yearOfStudy: null, graduationYear: null,
       memberNumber: null, memberNumberStatus: 'unverified', isUnder18: null, interests: [], badges: [], isAdmin: false, profileComplete: false,
-      memberNumberNeedsFix: false, courseNeedsFix: true, askFeedback: false, yearCheck: null,
+      memberNumberNeedsFix: false, courseNeedsFix: true, askFeedback: false, yearCheck: null, termsAcceptedAt: null,
     });
   });
 
@@ -481,6 +481,15 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     // The email and the reg number are free again.
     const again = await member('leaving');
     expect((await again.as('PATCH', '/api/me', { memberNumber: 'ABT5/04242/23' })).statusCode).toBe(200);
+  });
+
+  it('accept-terms records when the member agreed, once', async () => {
+    const m = await member('agrees');
+    expect((await m.as('GET', '/api/me')).json().termsAcceptedAt).toBeNull();
+    const first = (await m.as('POST', '/api/me/accept-terms')).json().termsAcceptedAt;
+    expect(first).toEqual(expect.any(String));
+    expect((await m.as('POST', '/api/me/accept-terms')).json().termsAcceptedAt).toBe(first);   // the first time stays
+    expect((await app.inject({ method: 'POST', url: '/api/me/accept-terms' })).statusCode).toBe(401);
   });
 
   // ---------------------------------------------------------------- data export (DPA)

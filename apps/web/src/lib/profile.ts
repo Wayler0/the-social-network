@@ -31,6 +31,8 @@ export type Me = {
   askFeedback?: boolean;
   /** Moved up a year when a new academic year started: asks "You're now in Year {to}, right?". */
   yearCheck?: { from: number; to: number } | null;
+  /** When they agreed to the Terms and Privacy policy; null: ask before anything else. */
+  termsAcceptedAt?: string | null;
 };
 
 export type ProfileInput = {

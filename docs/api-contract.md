@@ -197,6 +197,9 @@ Each campus has an academic year start (`campuses.academic_year_start_month/day`
 - `PATCH /api/me` with `yearOfStudy` or `memberType` (staying in the old year, another year, or alumni with `graduationYear`) also clears it.
 `yearCheck` is `null` when there is nothing to ask. Alumni and staff are never moved. Code: `apps/api/src/me/year.ts`; SQL function `academic_year(campus, at)`.
 
+**Terms (19 Dec 2026, migration 032):** `termsAcceptedAt` on Me is when the member ticked "I agree to the Terms and Privacy policy" (null for members who joined before the checkbox; the app asks them before anything else).
+- `POST /api/me/accept-terms` → Me: records the agreement the first time; later calls keep the first time.
+
 ### `GET /api/users/:id` ✅ — someone's public profile
 `{ id, name, photoUrl, memberType, course, yearOfStudy, graduationYear, interests, badges, isFollowing, followsYou, followerCount, followingCount, likeCount }` — `likeCount` is the total reactions on their own posts (not office posts) that are still up. **No** email or member number. `404` if blocked either way, deleted, or on another campus. Follows: section 12 (v0.2).
 

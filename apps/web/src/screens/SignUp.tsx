@@ -16,11 +16,14 @@ export function SignUp() {
   // Graduated: sign in with the personal email linked before graduating (Settings).
   const [personal, setPersonal] = useState(false);
   const [offerPersonal, setOfferPersonal] = useState(false);
+  // The member ticks this before a code is sent (team, 19 Dec 2026).
+  const [agreed, setAgreed] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     // Instant feedback once the campus list has loaded; the server checks either way.
     const trimmed = email.trim().toLowerCase();
+    if (!agreed) return;
     if (!trimmed) { setError(personal ? 'Enter your personal email.' : 'Enter your campus email.'); return; }
     let toSend = trimmed;
     if (campuses && !personal) {
@@ -33,7 +36,7 @@ export function SignUp() {
     try {
       const { resendAfterSeconds } = await requestCode(toSend, personal);
       // Email goes in router state, never in the URL.
-      navigate('/verify', { state: { email: toSend, resendAfterSeconds, personal } });
+      navigate('/verify', { state: { email: toSend, resendAfterSeconds, personal, agreed: true } });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Couldn’t send the code. Check your connection and try again.');
     } finally {
@@ -66,12 +69,12 @@ export function SignUp() {
             {personal ? 'Use my campus email instead' : 'Graduated? Sign in with your linked personal email'}
           </button>
         )}
-        <button className="btn" type="submit" disabled={sending}>{sending ? 'Sending code…' : 'Send code'}</button>
+        <label className="check auth-agree">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <span>I agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link></span>
+        </label>
+        <button className="btn" type="submit" disabled={sending || !agreed}>{sending ? 'Sending code…' : 'Send code'}</button>
       </form>
-
-      <p className="auth-foot">
-        By continuing you agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.
-      </p>
     </main>
   );
 }
