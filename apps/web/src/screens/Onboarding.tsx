@@ -13,17 +13,22 @@ export function Onboarding() {
   if (!me) return <Navigate to="/welcome" replace />;
   if (me.profileComplete) return leaving.current ? null : <Navigate to="/" replace />;
 
+  // Set up before the course list existed: their course is picked again from the list (migration 030).
+  const fixingCourse = Boolean(me.courseNeedsFix && me.name);
+
   return (
     <main className="auth">
       <div className="auth-hero" style={{ paddingTop: 8 }}>
         {me.memberNumberNeedsFix ? <>
           <h1 className="screen-title">Update your registration number</h1>
           <p>The registration number on your account isn’t in the right format. Enter it exactly as it appears on your student ID, or clear the box (it’s optional), then tap Save.</p>
+        </> : fixingCourse ? <>
+          <h1 className="screen-title">Choose your course from the list</h1>
         </> : <>
           <h1 className="screen-title">Set up your profile</h1>
         </>}
       </div>
-      <ProfileForm me={me} submitLabel={me.memberNumberNeedsFix ? 'Save' : 'Finish'} onSaved={(m) => {
+      <ProfileForm me={me} submitLabel={me.memberNumberNeedsFix || fixingCourse ? 'Save' : 'Finish'} onSaved={(m) => {
         const fixingNumber = me.memberNumberNeedsFix;
         leaving.current = true;
         setMe(m);

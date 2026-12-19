@@ -83,3 +83,30 @@ export function suggestCourses(courses: Course[], typed: string, max = 6): Cours
   if (courses.some((c) => c.name.toLowerCase() === typed.trim().replace(/\s+/g, ' ').toLowerCase())) return [];   // already exact
   return courses.filter((c) => courseKey(c.name).includes(key)).slice(0, max);
 }
+
+/** The campus's course list (GET /api/programmes): the only courses a member can pick. */
+export type Programme = { name: string; level: 'certificate' | 'diploma' | 'bachelor' | 'postgraduate_diploma' | 'masters' | 'phd'; years: number };
+export const getProgrammes = () => call<{ items: Programme[] }>('GET', '/api/programmes');
+
+/** Short forms people type, as the words they stand for ("bsc comp sci" finds "Bachelor of Science (Computer Science)"). */
+const SHORT_FORMS: Record<string, string[]> = {
+  bsc: ['bachelor', 'science'], ba: ['bachelor', 'arts'], bcom: ['bachelor', 'commerce'], bed: ['bachelor', 'education'],
+  btech: ['bachelor', 'technology'], llb: ['bachelor', 'laws'], msc: ['master', 'science'], ma: ['master', 'arts'],
+  med: ['master', 'education'], mba: ['master', 'business', 'administration'], phd: ['doctor', 'philosophy'],
+  dip: ['diploma'], cert: ['certificate'], it: ['information', 'technology'], ict: ['information', 'technology'],
+  cs: ['computer', 'science'], hr: ['human', 'resource'],
+};
+const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ').filter((w) => w && w !== 'of' && w !== 'in' && w !== 'and');
+
+/**
+ * Courses matching what was typed: every typed word (or the words a short form stands for) starts a
+ * word of the course name, in any order. Nothing typed: the whole list.
+ */
+export function searchProgrammes(list: Programme[], typed: string, max = 50): Programme[] {
+  const wanted = words(typed).flatMap((w) => SHORT_FORMS[w] ?? [w]);
+  if (wanted.length === 0) return list.slice(0, max);
+  return list.filter((p) => {
+    const name = words(p.name);
+    return wanted.every((w) => name.some((n) => n.startsWith(w)));
+  }).slice(0, max);
+}

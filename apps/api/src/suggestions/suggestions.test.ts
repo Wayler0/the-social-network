@@ -55,7 +55,7 @@ describe.skipIf(!url)('Suggestions (real database, seed data)', () => {
     expect(res.statusCode).toBe(200);
     const { people } = res.json() as { people: Array<Record<string, unknown>> };
     const ids = seedOnly(people.map((p) => p.id as string));
-    // Same course (BSc Computer Science): hassan, esther. Staff felix too. Not amina (under 18, not her class).
+    // Same course (Bachelor of Science (Computer Science)): hassan, esther. Staff felix too. Not amina (under 18, not her class).
     expect(ids.slice(0, 2).sort()).toEqual([U('hassan'), U('esther')].sort());
     expect(ids).toContain(U('felix'));
     for (const k of ['cynthia', 'amina', 'ivy', 'newbie', 'gone']) expect(ids, k).not.toContain(U(k));
@@ -64,8 +64,8 @@ describe.skipIf(!url)('Suggestions (real database, seed data)', () => {
   });
 
   it('under-18 members are suggested only to their classmates; staff are never shown students', async () => {
-    // A classmate for amina (under 18): another BSc Computer Science year-1 fresher.
-    await client.query(`update users set course = 'bsc  computer science', year_of_study = 1, member_type = 'fresher' where id = $1`, [U('hassan')]);
+    // A classmate for amina (under 18): another Bachelor of Science (Computer Science) year-1 fresher.
+    await client.query(`update users set course = 'bachelor of science  (computer science)', year_of_study = 1, member_type = 'fresher' where id = $1`, [U('hassan')]);
     expect(seedOnly((await suggest('hassan')).people.map((p) => p.id))).toContain(U('amina'));
     expect((await suggest('hassan')).people.find((p) => p.id === U('amina'))?.reason).toBe('Same class');
     expect(seedOnly((await suggest('cynthia')).people.map((p) => p.id))).not.toContain(U('amina'));   // same course, other year

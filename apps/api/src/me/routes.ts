@@ -64,9 +64,10 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
         const cur = (await tx.query<{
           member_type: string; course: string | null; year_of_study: number | null; graduation_year: number | null;
           member_number_normalised: string | null; photo_image_id: string | null;
-          reg_number_pattern: string | null; reg_number_example: string | null;
+          reg_number_pattern: string | null; reg_number_example: string | null; has_programmes: boolean;
         }>(`select u.member_type, u.course, u.year_of_study, u.graduation_year, u.member_number_normalised, u.photo_image_id,
-                   c.reg_number_pattern, c.reg_number_example
+                   c.reg_number_pattern, c.reg_number_example,
+                   exists (select 1 from programmes p where p.campus_id = u.campus_id) as has_programmes
               from users u join campuses c on c.id = u.campus_id
              where u.id = $1 for update of u`, [userId])).rows[0]!;
         const bad = (message: string): Outcome => ({ ok: false, status: 400, error: 'invalid_input', message });
@@ -88,10 +89,19 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
 
         if (body.name !== undefined) set('name', body.name.replace(/\s+/g, ' '));
         if (body.memberType !== undefined) set('member_type', memberType);
+        let course = cur.course;
         if (body.course !== undefined) {
-          const course = body.course === null ? '' : normaliseCourse(body.course);
-          if (course.length > 120) return bad('course: at most 120 characters.');
-          set('course', course || null);
+          course = (body.course === null ? '' : normaliseCourse(body.course)) || null;
+          if (course && course.length > 120) return bad('course: at most 120 characters.');
+          // Campuses with a course list (migration 030): only a course on the list, stored as listed.
+          if (course && cur.has_programmes) {
+            const listed = (await tx.query<{ name: string }>(
+              `select p.name from programmes p join users u on u.campus_id = p.campus_id
+                where u.id = $1 and lower(p.name) = lower($2)`, [userId, course])).rows[0];
+            if (!listed) return bad('course: choose your course from the list.');
+            course = listed.name;
+          }
+          set('course', course);
         }
         if (body.isUnder18 !== undefined) set('is_under_18', body.isUnder18);
         if (body.interests !== undefined) {
@@ -106,6 +116,13 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
         if (!isStudent(memberType)) yearOfStudy = null;
         if (memberType !== 'alumni') graduationYear = null;
         if (yearOfStudy !== cur.year_of_study) set('year_of_study', yearOfStudy);
+        // A year the course doesn't run (Year 5 of a 4-year degree) is refused when either changes.
+        if (isStudent(memberType) && yearOfStudy !== null && course && (body.course !== undefined || body.yearOfStudy !== undefined)) {
+          const years = (await tx.query<{ years: number }>(
+            `select p.years from programmes p join users u on u.campus_id = p.campus_id where u.id = $1 and p.name = $2`,
+            [userId, course])).rows[0]?.years;
+          if (years !== undefined && yearOfStudy > years) return bad(`yearOfStudy: ${course} runs for ${years} year${years === 1 ? '' : 's'}.`);
+        }
         if (graduationYear !== cur.graduation_year) set('graduation_year', graduationYear);
 
         const clearing = body.memberNumber === null || (typeof body.memberNumber === 'string' && body.memberNumber.trim() === '');

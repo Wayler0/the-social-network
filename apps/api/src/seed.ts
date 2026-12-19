@@ -78,17 +78,17 @@ async function insert(db: pg.Client, table: string, rows: Row[], refresh: string
 type Member = { key: string; name: string | null; type: string; staff?: boolean; course?: string; year?: number; grad?: number;
   under18?: boolean | null; verified?: boolean; suspended?: boolean; deleted?: boolean };
 const members: Member[] = [
-  { key: 'amina',   name: 'Amina Wanjiru (seed)',  type: 'fresher',    course: 'BSc Computer Science', year: 1, under18: true },
+  { key: 'amina',   name: 'Amina Wanjiru (seed)',  type: 'fresher',    course: 'Bachelor of Science (Computer Science)', year: 1, under18: true },
   { key: 'brian',   name: 'Brian Otieno (seed)',   type: 'fresher',    course: 'Bachelor of Commerce', year: 1, under18: false },
-  { key: 'cynthia', name: 'Cynthia Mwende (seed)', type: 'continuing', course: 'BSc Computer Science', year: 3, under18: false },
+  { key: 'cynthia', name: 'Cynthia Mwende (seed)', type: 'continuing', course: 'Bachelor of Science (Computer Science)', year: 3, under18: false },
   { key: 'david',   name: 'David Kiprop (seed)',   type: 'continuing', course: 'Bachelor of Education (Arts)', year: 2, under18: false },
-  { key: 'esther',  name: 'Esther Njeri (seed)',   type: 'alumni',     course: 'BSc Computer Science', grad: 2023, under18: false },
+  { key: 'esther',  name: 'Esther Njeri (seed)',   type: 'alumni',     course: 'Bachelor of Science (Computer Science)', grad: 2023, under18: false },
   { key: 'felix',   name: 'Dr Felix Mutua (seed)', type: 'staff',      staff: true, under18: false },
   { key: 'grace',   name: 'Grace Achieng (seed)',  type: 'continuing', course: 'Bachelor of Commerce', year: 4, under18: false },   // moderator
-  { key: 'hassan',  name: 'Hassan Ali (seed)',     type: 'continuing', course: 'BSc Computer Science', year: 4, under18: false },   // admin
+  { key: 'hassan',  name: 'Hassan Ali (seed)',     type: 'continuing', course: 'Bachelor of Science (Computer Science)', year: 4, under18: false },   // admin
   { key: 'ivy',     name: 'Ivy Chebet (seed)',     type: 'continuing', course: 'Bachelor of Commerce', year: 2, under18: false, suspended: true },
   { key: 'newbie',  name: null,                    type: 'fresher',    under18: null, verified: false },                             // profile not completed
-  { key: 'gone',    name: null,                    type: 'continuing', course: 'BSc Computer Science', year: 3, deleted: true },     // deleted account
+  { key: 'gone',    name: null,                    type: 'continuing', course: 'Bachelor of Science (Computer Science)', year: 3, deleted: true },     // deleted account
 ];
 
 export const seedUserIds = () => members.map((m) => seedId(`user:${m.key}`));
@@ -283,7 +283,7 @@ export async function seed(db: pg.Client, opts: { mediaDir: string; campusSlug?:
     post('chess1',   'cynthia', 'Tournament draw is out. First round is on Friday at 5 pm.', 6, { group_id: G('chess'), announcement: true }),   // club announcement: public
     post('chess2',   'cynthia', 'Welcome to all new members. Boards are in the common room.', 100, { group_id: G('chess') }),
     post('study1',   'grace',   'Who is revising in the library tonight?', 3, { group_id: G('study') }),
-    post('class1',   'cynthia', 'Lab moved to room 12 tomorrow.', 5, { group_id: G('class:BSc Computer Science|3') }),
+    post('class1',   'cynthia', 'Lab moved to room 12 tomorrow.', 5, { group_id: G('class:Bachelor of Science (Computer Science)|3') }),
   );
   counts.posts = await insert(db, 'posts', postRows, ['announcement']);   // databases seeded before migration 013 get it right too
 

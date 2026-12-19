@@ -16,7 +16,7 @@ const url = process.env.TEST_DATABASE_URL;
 const U = (key: string) => seedId(`user:${key}`);
 const P = (key: string) => seedId(`post:${key}`);
 const G = (key: string) => seedId(`group:${key}`);
-const CLASS_CS3 = seedId('group:class:BSc Computer Science|3');   // cynthia's class group
+const CLASS_CS3 = seedId('group:class:Bachelor of Science (Computer Science)|3');   // cynthia's class group
 
 describe.skipIf(!url)('groups (real database, seed data)', () => {
   let client: pg.Client;
@@ -46,13 +46,13 @@ describe.skipIf(!url)('groups (real database, seed data)', () => {
 
   describe('listing and reading', () => {
     it('suggests courses already in use, most used first, spellings that differ in capitals or spaces as one', async () => {
-      await client.query(`update users set course = '  bsc   computer science ' where id = $1`, [U('hassan')]);
+      await client.query(`update users set course = '  bachelor of science   (computer science) ' where id = $1`, [U('hassan')]);
       const { items } = (await as('brian', 'GET', '/api/courses')).json() as { items: Array<{ name: string; members: number }> };
-      const cs = items.filter((c) => c.name.toLowerCase() === 'bsc computer science');
+      const cs = items.filter((c) => c.name.toLowerCase() === 'bachelor of science (computer science)');
       expect(cs).toHaveLength(1);                                   // one entry, not two spellings
-      expect(cs[0]!.name).toBe('BSc Computer Science');             // the most common spelling
+      expect(cs[0]!.name).toBe('Bachelor of Science (Computer Science)');             // the most common spelling
       const seedCs = (await client.query<{ n: number }>(
-        `select count(*)::int as n from users where lower(regexp_replace(btrim(course), '\\s+', ' ', 'g')) = 'bsc computer science'
+        `select count(*)::int as n from users where lower(regexp_replace(btrim(course), '\\s+', ' ', 'g')) = 'bachelor of science (computer science)'
             and deleted_at is null and member_type in ('fresher', 'continuing', 'alumni')`)).rows[0]!.n;
       expect(cs[0]!.members).toBe(seedCs);
       expect(items[0]!.members).toBeGreaterThanOrEqual(items[items.length - 1]!.members);

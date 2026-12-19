@@ -64,7 +64,7 @@ describe.skipIf(!url)('Search (real database, seed data)', () => {
   it('shows an under-18 member only to classmates or people they follow back', async () => {
     expect(ids((await search('david', 'amina')).people)).not.toContain(U('amina'));   // not her class
     expect(ids((await search('felix', 'amina')).people)).not.toContain(U('amina'));   // staff
-    await client.query(`update users set course = 'BSc Computer Science', year_of_study = 1 where id = $1`, [U('david')]);
+    await client.query(`update users set course = 'Bachelor of Science (Computer Science)', year_of_study = 1 where id = $1`, [U('david')]);
     expect(ids((await search('david', 'amina')).people)).toContain(U('amina'));       // now a classmate
     await client.query(`insert into follows (follower_id, target_type, target_id) values ($1, 'user', $2)`, [U('amina'), U('felix')]);
     expect(ids((await search('felix', 'amina')).people)).toContain(U('amina'));       // she follows him
