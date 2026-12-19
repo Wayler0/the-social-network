@@ -69,16 +69,19 @@ export function Settings() {
         <span style={{ width: 44 }} />
       </header>
       <div className="screen settings">
-        <p className="muted">Signed in as <strong style={{ color: 'var(--text)' }}>{me?.email}</strong></p>
         <Link to="/emergency" className="settings-row emergency-row">Emergency help</Link>
+
+        <h2 className="settings-label">Account</h2>
+        <p className="settings-email">{me?.email}</p>
         <Link to="/profile/edit" className="settings-row">Edit profile</Link>
-        <Link to="/settings/notifications" className="settings-row">Notifications</Link>
-        <Link to="/settings/blocked" className="settings-row">Blocked members</Link>
-        <Appearance />
         {me?.memberType !== 'staff' && (
           <Link to="/settings/personal-email" className="settings-row">{me?.personalEmail ? 'Personal email for after graduating ✓' : 'Keep access after graduating'}</Link>
         )}
         {isModerator(me) && <Link to="/admin" className="settings-row">{me?.isAdmin ? 'Admin' : 'Moderation'}</Link>}
+
+        <h2 className="settings-label">App</h2>
+        <Link to="/settings/notifications" className="settings-row">Notifications</Link>
+        <Appearance />
         {install === 'available' && (
           <button className="settings-row" onClick={() => void promptInstall()}>Install {APP_NAME} on this device</button>
         )}
@@ -90,21 +93,27 @@ export function Settings() {
             {showIosHelp && <p className="muted install-help"><InstallHelp state={install} /></p>}
           </>
         )}
+
+        <h2 className="settings-label">Privacy and safety</h2>
+        <Link to="/settings/blocked" className="settings-row">Blocked members</Link>
         <button className="settings-row" onClick={() => void downloadMyData()} disabled={exporting === 'busy'}>
           {exporting === 'busy' ? 'Preparing your data…' : 'Download my data'}
         </button>
         {exporting === 'done' && <p className="muted install-help" role="status">Downloaded: a file with everything {APP_NAME} holds about you.</p>}
         {exporting !== 'idle' && exporting !== 'busy' && exporting !== 'done' && <p className="error install-help" role="alert">{exporting}</p>}
+        <Link to="/privacy" className="settings-row">Privacy policy</Link>
+
+        <h2 className="settings-label">Help</h2>
         <Link to="/help" className="settings-row">Help</Link>
         <button className="settings-row" onClick={() => setFeedbackOpen(true)}>Send feedback</button>
         {feedbackOpen && <FeedbackSheet onDone={() => setFeedbackOpen(false)} onLater={() => setFeedbackOpen(false)} />}
-        <Link to="/privacy" className="settings-row">Privacy policy</Link>
         <Link to="/terms" className="settings-row">Terms and community guidelines</Link>
-        <button className="settings-row" onClick={() => void signOut().then(() => navigate('/welcome', { replace: true }))}>Log out</button>
+
+        <button className="settings-row settings-logout" onClick={() => void signOut().then(() => navigate('/welcome', { replace: true }))}>Log out</button>
 
         <div className="danger-zone">
           <h2>Delete account</h2>
-          <p className="muted">Your profile and personal details are deleted and you are logged out everywhere. Your posts stay, shown as “Deleted member”. This can’t be undone.</p>
+          <p className="muted">Deletes your profile and logs you out everywhere. Your posts stay, shown as “Deleted member”. This can’t be undone.</p>
           {!confirming ? (
             <button className="btn danger" onClick={() => setConfirming(true)}>Delete my account</button>
           ) : (
