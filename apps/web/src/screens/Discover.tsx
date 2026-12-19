@@ -13,12 +13,14 @@ const tiles: { to: string | null; title: string; icon: IconName; tone: string }[
   { to: '/emergency', title: 'Emergency', icon: 'alert', tone: 'coral' },
 ];
 
-/** Discover: the way into groups, Ask a Senior, the Today board and events (CLAUDE.md section 14). */
-export function Discover() {
+/**
+ * What Discover held: people you may know and the way into groups, Ask a Senior, the Today board,
+ * events and emergency help (CLAUDE.md section 14). Since 19 Dec 2026 it shows on the Search page
+ * (the search icon at the top of Home) until something is typed; the bottom bar has Channels instead.
+ */
+export function DiscoverContent() {
   return (
     <>
-      <header className="topbar"><h1 className="topbar-title">Discover</h1></header>
-      <Link to="/search" className="search-entry"><Icon name="discover" size={18} /> Search people, groups, posts</Link>
       <PeopleCards />
       <div className="tiles">
         {tiles.map((t) => {
