@@ -25,6 +25,8 @@ export type Me = {
   profileComplete: boolean;
   /** The saved reg number doesn't match the campus format (saved before the check existed): must be fixed. */
   memberNumberNeedsFix?: boolean;
+  /** The course isn't on the campus course list (typed before the list existed): must be picked again. */
+  courseNeedsFix?: boolean;
   /** Third day in the app and no feedback yet: show "Enjoying it?". */
   askFeedback?: boolean;
   /** Moved up a year when a new academic year started: asks "You're now in Year {to}, right?". */
@@ -58,19 +60,32 @@ export function matchesRegFormat(normalised: string, pattern: string | null | un
   try { return new RegExp(pattern).test(normalised); } catch { return true; }
 }
 
-export function validateProfile(p: ProfileInput, now = new Date(), reg: RegFormat = null): ProfileErrors {
+/** The campus course list, when it has one: courses must be picked from it (GET /api/programmes). */
+export type CourseList = Array<{ name: string; years: number }> | null;
+
+/** Years a continuing student can choose for this course (Year 1 is "Fresher"). */
+export function continuingYears(course: string, list: CourseList): number[] {
+  const years = list?.find((c) => c.name === course)?.years ?? MAX_YEAR_OF_STUDY;
+  return Array.from({ length: Math.max(0, years - 1) }, (_, i) => i + 2);
+}
+
+export function validateProfile(p: ProfileInput, now = new Date(), reg: RegFormat = null, courses: CourseList = null): ProfileErrors {
   const e: ProfileErrors = {};
   const name = p.name.trim();
   if (name.length < 2) e.name = 'Enter your name as people know you.';
   else if (name.length > 80) e.name = 'Keep your name under 80 characters.';
 
   if (p.memberType !== 'staff') {
-    if (!p.course.trim()) e.course = 'Enter your course.';
+    if (!p.course.trim()) e.course = courses?.length ? 'Choose your course from the list.' : 'Enter your course.';
+    else if (courses?.length && !courses.some((c) => c.name === p.course)) e.course = 'Choose your course from the list.';
     else if (p.course.trim().length > 120) e.course = 'Keep the course under 120 characters.';
   }
 
   if (p.memberType === 'continuing') {
-    if (p.yearOfStudy == null || p.yearOfStudy < 2 || p.yearOfStudy > MAX_YEAR_OF_STUDY) e.yearOfStudy = 'Choose your year of study.';
+    const allowed = courses?.length && p.course ? continuingYears(p.course, courses) : continuingYears('', null);
+    if (p.yearOfStudy == null || !allowed.includes(p.yearOfStudy)) {
+      e.yearOfStudy = allowed.length === 0 ? 'This course runs for 1 year, so choose Fresher.' : 'Choose your year of study.';
+    }
   }
   if (p.memberType === 'alumni') {
     const y = p.graduationYear;

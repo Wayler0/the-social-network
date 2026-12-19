@@ -84,6 +84,14 @@ export async function groupRoutes(app: FastifyInstance, { config, db }: { config
     return { items: rows };
   });
 
+  // ---- GET /api/programmes   the campus's course list (migration 030), in the university's order:
+  //      the profile form's course picker, and the years each course runs for the year picker.
+  app.get('/api/programmes', async (req) => {
+    const { rows } = await db.query<{ name: string; level: string; years: number }>(
+      'select name, level, years from programmes where campus_id = $1 order by sort, name', [req.auth!.campusId]);
+    return { items: rows };
+  });
+
   app.get('/api/groups', async (req, reply) => {
     const q = parse(z.object({ ...pageQuery, mine: z.enum(['true', 'false']).default('false') }).strict(), req.query, reply);
     if (!q) return;

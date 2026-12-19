@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, disputeMemberNumber, updateMe } from '../lib/api';
 import { useCampuses } from '../lib/campuses';
-import { getCourses, suggestCourses, type Course } from '../lib/community';
+import { getProgrammes, searchProgrammes, type Programme } from '../lib/community';
 import {
-  MAX_YEAR_OF_STUDY, toPatch, validateProfile,
+  continuingYears, toPatch, validateProfile,
   type Me, type MemberTypeFull, type ProfileErrors, type ProfileInput, type StudentType,
 } from '../lib/profile';
 
@@ -32,10 +32,11 @@ function initial(me: Me): ProfileInput {
 export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel: string; onSaved: (me: Me) => void }) {
   // The campus's registration number format, from GET /api/campuses (the server checks it too).
   const campuses = useCampuses();
-  // Courses classmates already use: picking one puts you in the same class group (spelling must match).
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [courseFocus, setCourseFocus] = useState(false);
-  useEffect(() => { getCourses().then((r) => setCourses(r.items)).catch(() => { /* suggestions are a help, not required */ }); }, []);
+  // The campus course list: everyone picks from it, so classmates land in the same class group.
+  const [programmes, setProgrammes] = useState<Programme[] | null>(null);
+  const [courseQuery, setCourseQuery] = useState('');
+  const [picking, setPicking] = useState(false);
+  useEffect(() => { getProgrammes().then((r) => setProgrammes(r.items)).catch(() => setProgrammes([])); }, []);
   const campus = campuses?.find((c) => c.slug === me.campus.slug);
   const regFormat = campus ? { pattern: campus.regNumberPattern ?? null, example: campus.regNumberExample ?? null } : null;
   const example = regFormat?.example;
@@ -46,7 +47,18 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
   }, [me.memberNumberNeedsFix, example]);
   const staff = me.memberType === 'staff';
   const [p, setP] = useState<ProfileInput>(() => initial(me));
-  const courseMatches = suggestCourses(courses, p.course);
+  const onList = (name: string) => programmes?.some((c) => c.name === name) ?? false;
+  // A course typed before the list existed isn't kept: the member picks it again from the list.
+  useEffect(() => {
+    if (programmes?.length && p.course && !onList(p.course)) {
+      setCourseQuery(p.course);
+      setP((prev) => ({ ...prev, course: '' }));
+      setPicking(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [programmes]);
+  const courseMatches = programmes ? searchProgrammes(programmes, courseQuery, 40) : [];
+  const yearChoices = continuingYears(p.course, programmes);
   // An old reg number in the wrong format: point at the field straight away.
   const [errors, setErrors] = useState<ProfileErrors>(() => (me.memberNumberNeedsFix
     ? { memberNumber: 'This registration number isn’t in the right format. Correct it, or leave it empty.' } : {}));
@@ -63,7 +75,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const found = validateProfile(p, new Date(), regFormat);
+    const found = validateProfile(p, new Date(), regFormat, programmes);
     setErrors(found);
     setFormError(null);
     if (Object.keys(found).length) return;
@@ -123,34 +135,51 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
       {!staff && (
         <div className="field">
           <label htmlFor="course">Course</label>
-          <input id="course" className="input" value={p.course} maxLength={120} placeholder="e.g. BSc Computer Science"
-            autoComplete="off" onFocus={() => setCourseFocus(true)} onBlur={() => setTimeout(() => setCourseFocus(false), 150)}
-            onChange={(e) => set('course', e.target.value)} aria-invalid={errors.course ? 'true' : 'false'} aria-describedby="course-msg" />
-          {courseFocus && courseMatches.length > 0 && (
-            <ul className="course-suggest" role="listbox" aria-label="Courses classmates use">
-              {courseMatches.map((c) => (
-                <li key={c.name}>
-                  <button type="button" role="option" aria-selected={false} onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => { set('course', c.name); setCourseFocus(false); }}>
-                    <span>{c.name}</span><span className="muted">{c.members} member{c.members === 1 ? '' : 's'}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {p.course && !picking ? (
+            <button type="button" id="course" className="input course-picked" onClick={() => { setPicking(true); setCourseQuery(''); }}
+              aria-describedby="course-msg">
+              <span>{p.course}</span><span className="linkish">Change</span>
+            </button>
+          ) : (
+            <>
+              <input id="course" className="input" type="search" value={courseQuery} maxLength={120}
+                placeholder="Search courses, e.g. comp sci" autoComplete="off" enterKeyHint="search"
+                onFocus={() => setPicking(true)} onChange={(e) => {
+                  setCourseQuery(e.target.value); setPicking(true);
+                  if (programmes?.length === 0) set('course', e.target.value);   // no list for this campus: type it
+                }}
+                aria-invalid={errors.course ? 'true' : 'false'} aria-describedby="course-msg" aria-controls="course-list" />
+              {programmes === null && <span className="muted small" role="status">Loading courses…</span>}
+              {programmes && programmes.length > 0 && (
+                <ul id="course-list" className="course-suggest course-list" role="listbox" aria-label="Courses">
+                  {courseMatches.length === 0 && <li className="muted course-none">No course matches. Try fewer words.</li>}
+                  {courseMatches.map((c) => (
+                    <li key={c.name}>
+                      <button type="button" role="option" aria-selected={p.course === c.name} onClick={() => {
+                        set('course', c.name);
+                        if (p.yearOfStudy != null && !continuingYears(c.name, programmes).includes(p.yearOfStudy)) set('yearOfStudy', null);
+                        setPicking(false); setCourseQuery('');
+                      }}>
+                        <span>{c.name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
-          {errors.course ? <span id="course-msg" className="error">{errors.course}</span>
-            : <span id="course-msg" className="hint">Pick your course from the list if it’s there, so you join the same class group as your classmates.</span>}
+          {errors.course && <span id="course-msg" className="error">{errors.course}</span>}
         </div>
       )}
 
       {p.memberType === 'continuing' && (
         <div className="field">
           <label htmlFor="year">Year of study</label>
-          <select id="year" className="input" value={p.yearOfStudy ?? ''}
+          <select id="year" className="input" value={p.yearOfStudy ?? ''} disabled={!p.course}
             onChange={(e) => set('yearOfStudy', e.target.value ? Number(e.target.value) : null)}
             aria-invalid={errors.yearOfStudy ? 'true' : 'false'}>
-            <option value="">Choose…</option>
-            {Array.from({ length: MAX_YEAR_OF_STUDY - 1 }, (_, i) => i + 2).map((y) => <option key={y} value={y}>Year {y}</option>)}
+            <option value="">{p.course ? 'Choose…' : 'Choose your course first'}</option>
+            {yearChoices.map((y) => <option key={y} value={y}>Year {y}</option>)}
           </select>
           {errors.yearOfStudy && <span className="error">{errors.yearOfStudy}</span>}
         </div>

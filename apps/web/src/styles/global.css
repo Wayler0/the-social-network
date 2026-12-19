@@ -560,6 +560,10 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 .course-suggest button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; }
 .course-suggest button:hover, .course-suggest button:focus-visible { background: var(--fill); }
 .course-suggest .muted { font-size: 12px; flex: none; }
+.course-list { max-height: 280px; overflow-y: auto; }
+.course-none { padding: 10px; font-size: 14px; }
+.course-picked { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+.course-picked .linkish { flex: none; }
 /* ---------- Sharing stories ---------- */
 .story-foot-end { gap: 10px; }
 .story-credit { width: 100%; font-size: 12px; opacity: 0.85; }

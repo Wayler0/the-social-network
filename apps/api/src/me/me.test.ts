@@ -92,7 +92,7 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
       app.inject({ method, url, cookies: { hatua_session: token }, ...(payload ? { payload } : {}) });
     return { id, email, as };
   }
-  const onboarding = { name: 'Wanjiru M.', memberType: 'fresher', course: 'BSc Computer Science', yearOfStudy: 1, memberNumber: 'ABT5/09919/23', isUnder18: false };
+  const onboarding = { name: 'Wanjiru M.', memberType: 'fresher', course: 'Bachelor of Science (Computer Science)', yearOfStudy: 1, memberNumber: 'ABT5/09919/23', isUnder18: false };
   const classGroupsOf = async (id: string) => (await client.query<{ name: string }>(
     `select g.name from group_members m join groups g on g.id = m.group_id where m.user_id = $1 and g.auto_type = 'course_year'`, [id])).rows.map((r) => r.name);
   async function uploadedImage(owner: string): Promise<string> {
@@ -109,7 +109,7 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
       id: m.id, campus: { slug: expect.any(String), name: expect.any(String) }, email: m.email, personalEmail: null, memberType: 'continuing',
       name: null, photoUrl: null, course: null, yearOfStudy: null, graduationYear: null,
       memberNumber: null, memberNumberStatus: 'unverified', isUnder18: null, interests: [], badges: [], isAdmin: false, profileComplete: false,
-      memberNumberNeedsFix: false, askFeedback: false, yearCheck: null,
+      memberNumberNeedsFix: false, courseNeedsFix: true, askFeedback: false, yearCheck: null,
     });
   });
 
@@ -133,10 +133,10 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     const res = await m.as('PATCH', '/api/me', onboarding);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({
-      name: 'Wanjiru M.', memberType: 'fresher', course: 'BSc Computer Science', yearOfStudy: 1,
+      name: 'Wanjiru M.', memberType: 'fresher', course: 'Bachelor of Science (Computer Science)', yearOfStudy: 1,
       memberNumber: 'ABT5/09919/23', memberNumberStatus: 'unverified', isUnder18: false, profileComplete: true,
     });
-    expect(await classGroupsOf(m.id)).toEqual(['BSc Computer Science — Year 1']);
+    expect(await classGroupsOf(m.id)).toEqual(['Bachelor of Science (Computer Science) — Year 1']);
   });
 
   it('gates other routes with 403 profile_incomplete until onboarding is done', async () => {
@@ -150,10 +150,40 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     const m = await member('mover');
     await m.as('PATCH', '/api/me', onboarding);
     await m.as('PATCH', '/api/me', { memberType: 'continuing', yearOfStudy: 2 });
-    expect(await classGroupsOf(m.id)).toEqual(['BSc Computer Science — Year 2']);
+    expect(await classGroupsOf(m.id)).toEqual(['Bachelor of Science (Computer Science) — Year 2']);
     await m.as('PATCH', '/api/me', { course: '  Bachelor   of Commerce ' });
     expect((await m.as('GET', '/api/me')).json().course).toBe('Bachelor of Commerce');
     expect(await classGroupsOf(m.id)).toEqual(['Bachelor of Commerce — Year 2']);
+  });
+
+  it('takes only a course from the campus list, spelled as listed, and a year it runs (migration 030)', async () => {
+    const m = await member('lister');
+    const list = (await m.as('GET', '/api/programmes')).json() as { items: Array<{ name: string; level: string; years: number }> };
+    expect(list.items.find((p) => p.name === 'Bachelor of Science (Computer Science)')).toMatchObject({ level: 'bachelor', years: 4 });
+    expect(list.items.find((p) => p.name.startsWith('Diploma'))).toMatchObject({ level: 'diploma' });
+
+    for (const typed of ['Comp Sci', 'BSc. Computer Science', 'Bsc Computer Science']) {
+      const res = await m.as('PATCH', '/api/me', { ...onboarding, course: typed });
+      expect([res.statusCode, res.json().message], typed).toEqual([400, 'course: choose your course from the list.']);
+    }
+    const ok = await m.as('PATCH', '/api/me', { ...onboarding, course: ' bachelor of science  (computer science) ' });
+    expect(ok.json()).toMatchObject({ course: 'Bachelor of Science (Computer Science)', courseNeedsFix: false, profileComplete: true });
+
+    const tooFar = await m.as('PATCH', '/api/me', { memberType: 'continuing', yearOfStudy: 5 });
+    expect([tooFar.statusCode, tooFar.json().message]).toEqual([400, 'yearOfStudy: Bachelor of Science (Computer Science) runs for 4 years.']);
+    const cert = await m.as('PATCH', '/api/me', { course: 'Certificate in Accounting', memberType: 'continuing', yearOfStudy: 2 });
+    expect(cert.statusCode).toBe(400);
+  });
+
+  it('asks members whose course was typed before the list to pick it again', async () => {
+    const m = await member('legacy');
+    await m.as('PATCH', '/api/me', onboarding);
+    await client.query(`update users set course = 'Comp Sci' where id = $1`, [m.id]);
+    expect((await m.as('GET', '/api/me')).json()).toMatchObject({ course: 'Comp Sci', courseNeedsFix: true, profileComplete: false });
+    expect((await m.as('POST', '/api/test/needs-profile')).statusCode).toBe(403);
+    const fixed = await m.as('PATCH', '/api/me', { course: 'Bachelor of Science (Computer Science)' });
+    expect(fixed.json()).toMatchObject({ courseNeedsFix: false, profileComplete: true });
+    expect(await classGroupsOf(m.id)).toEqual(['Bachelor of Science (Computer Science) — Year 1']);
   });
 
   it('alumni keep a graduation year instead of a year of study, and leave their class group', async () => {
@@ -273,12 +303,12 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
 
   it('moves students up a year when a new academic year starts, and asks them to confirm', async () => {
     const m = await member('mover');
-    await m.as('PATCH', '/api/me', onboarding);   // fresher, Year 1, BSc Computer Science
+    await m.as('PATCH', '/api/me', onboarding);   // fresher, Year 1, Bachelor of Science (Computer Science)
     // As if their year was set last academic year.
     await client.query('update users set study_year_academic_year = study_year_academic_year - 1 where id = $1', [m.id]);
     const moved = (await m.as('GET', '/api/me')).json();
     expect(moved).toMatchObject({ memberType: 'continuing', yearOfStudy: 2, yearCheck: { from: 1, to: 2 }, profileComplete: true });
-    expect(await classGroupsOf(m.id)).toEqual(['BSc Computer Science — Year 2']);
+    expect(await classGroupsOf(m.id)).toEqual(['Bachelor of Science (Computer Science) — Year 2']);
     expect((await m.as('GET', '/api/me')).json().yearOfStudy).toBe(2);   // only once per academic year
 
     const ok = await m.as('POST', '/api/me/year-check');
@@ -375,7 +405,7 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     const me = await member('looker');
     const res = await me.as('GET', `/api/users/${them.id}`);
     expect(res.json()).toEqual({
-      id: them.id, name: 'Wanjiru M.', photoUrl: null, memberType: 'fresher', course: 'BSc Computer Science',
+      id: them.id, name: 'Wanjiru M.', photoUrl: null, memberType: 'fresher', course: 'Bachelor of Science (Computer Science)',
       yearOfStudy: 1, graduationYear: null, interests: [], badges: ['Student Leader'],
       isFollowing: false, followsYou: false, followerCount: 0, followingCount: 0,
     });
