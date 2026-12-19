@@ -13,7 +13,7 @@ import { Compose } from './screens/Compose';
 import { EventDetail } from './screens/EventDetail';
 import { EventForm } from './screens/EventForm';
 import { Events } from './screens/Events';
-import { Discover } from './screens/Discover';
+import { ChannelsComingSoon } from './screens/ChannelsComingSoon';
 import { Search } from './screens/Search';
 import { Help } from './screens/Help';
 import { Emergency } from './screens/Emergency';
@@ -127,7 +127,8 @@ export function App() {
         </Route>
         <Route element={<AppShell />}>
           <Route index element={<Home />} />
-          <Route path="discover" element={<Discover />} />
+          <Route path="discover" element={<Navigate to="/search" replace />} />
+          <Route path="channels" element={<ChannelsComingSoon />} />
           <Route path="groups" element={<Groups />} />
           <Route path="ask" element={<Ask />} />
           <Route path="events" element={<Events />} />

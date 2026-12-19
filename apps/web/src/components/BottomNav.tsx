@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon';
 
 const items: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Home', icon: 'home' },
-  { to: '/discover', label: 'Discover', icon: 'discover' },
+  { to: '/channels', label: 'Channels', icon: 'channels' },
   { to: '/reels', label: 'Reels', icon: 'reels' },
   { to: '/profile', label: 'Profile', icon: 'profile' },
 ];
@@ -21,7 +21,7 @@ function Item({ to, label, icon }: (typeof items)[number]) {
   );
 }
 
-/** Bottom nav: Home, Discover, + (create), Reels, Profile — CLAUDE.md §14. */
+/** Bottom nav: Home, Channels, + (create), Reels, Profile. Discover moved into Search (team, 19 Dec 2026). */
 export function BottomNav() {
   return (
     <nav className="bottomnav" aria-label="Main">

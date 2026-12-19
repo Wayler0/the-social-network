@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
 import { Icon } from '../components/Icon';
 import { PostCard } from '../components/PostCard';
+import { DiscoverContent } from './Discover';
 import { ApiError } from '../lib/api';
 import { memberTypeLabel } from '../lib/profile';
 import { search, SEARCH_MIN, type SearchResult, type SearchType } from '../lib/search';
@@ -28,8 +29,6 @@ export function Search() {
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const term = q.trim();
-
-  useEffect(() => { if (!saved.q) inputRef.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     navigate('.', { replace: true, state: { q, type } });
@@ -61,14 +60,15 @@ export function Search() {
         </form>
       </header>
 
-      <div className="tabs search-tabs" role="tablist" aria-label="What to search">
+      {status === 'idle' && <DiscoverContent />}
+
+      {status !== 'idle' && <div className="tabs search-tabs" role="tablist" aria-label="What to search">
         {TABS.map((t) => (
           <button key={t.type} type="button" role="tab" aria-selected={type === t.type}
             className={`tab${type === t.type ? ' active' : ''}`} onClick={() => setType(t.type)}>{t.label}</button>
         ))}
-      </div>
+      </div>}
 
-      {status === 'idle' && <p className="search-hint muted">Type at least {SEARCH_MIN} letters. Search finds names, groups, posts and questions, never emails or registration numbers.</p>}
       {status === 'loading' && !r && <p className="search-hint muted" role="status">Searching…</p>}
       {status === 'error' && <p className="error search-hint" role="alert">{error}</p>}
       {status !== 'error' && empty && <p className="search-hint muted" role="status">Nothing found for “{r!.q}”. Try another spelling or fewer words.</p>}
