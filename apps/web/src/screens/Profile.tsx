@@ -36,7 +36,6 @@ export function Profile() {
         <Link to="/settings" className="icon-btn" aria-label="Settings and account"><Icon name="menu" /></Link>
       </header>
       <ProfileHeader p={me} campusName={me.campus.name} counts={counts} listLinks photo={<ProfilePhotoButton />} />
-      {!me.photoUrl && <p className="profile-nudge">Tap your initials to add a photo, so classmates recognise you.</p>}
       <div style={{ padding: '0 16px 16px' }}>
         <Link to="/profile/edit" className="btn secondary btn-link">Edit profile</Link>
       </div>
@@ -46,11 +45,11 @@ export function Profile() {
       </div>
       {tab === 'posts'
         ? <PostList key="posts" load={loadPosts} empty={<>
-            <p>You haven’t posted yet.</p>
+            <p>No posts yet.</p>
             <Link to="/create" className="btn btn-link" style={{ maxWidth: 200 }}>Write a post</Link>
           </>} />
         : <PostList key="saved" load={loadSaved} onSaveChange="remove-unsaved" empty={<>
-            <p>Nothing saved yet. Tap the bookmark on a post to keep it here. Only you can see what you save.</p>
+            <p>No saved posts yet. Only you can see them.</p>
           </>} />}
     </>
   );
