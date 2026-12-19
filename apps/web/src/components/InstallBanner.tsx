@@ -34,8 +34,7 @@ export function InstallBanner() {
       <div className="install-banner-main">
         <img src="/icon-192.png" alt="" width={40} height={40} />
         <div>
-          <strong>{state === 'in-app' ? `Open ${APP_NAME} in your browser` : `Get ${APP_NAME} on your home screen`}</strong>
-          <span className="muted">{state === 'in-app' ? 'To install it and stay signed in.' : 'Opens like an app, stays signed in, no app store needed.'}</span>
+          <strong>{state === 'in-app' ? `Open ${APP_NAME} in your browser to install it` : `Get ${APP_NAME} on your home screen`}</strong>
         </div>
         {state === 'available'
           ? <button type="button" className="btn install-banner-btn" onClick={() => void promptInstall()}>Install</button>

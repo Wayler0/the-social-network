@@ -57,8 +57,7 @@ export function FollowSuggestions({ onboarding = false }: { onboarding?: boolean
     <div className="follow-step">
       {onboarding ? (
         <header className="follow-step-head">
-          <h1 className="screen-title">Make Home yours</h1>
-          <p className="muted">Follow classmates and clubs so your feed starts with people you know.</p>
+          <h1 className="screen-title">Follow classmates and clubs</h1>
           <span className={`count-chip${followedPeople >= GOAL_PEOPLE ? ' ok' : ''}`}>
             {followedPeople >= GOAL_PEOPLE ? `${followedPeople} people followed` : `${followedPeople} of ${GOAL_PEOPLE} people`}
           </span>

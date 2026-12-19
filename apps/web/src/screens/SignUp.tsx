@@ -46,7 +46,6 @@ export function SignUp() {
       <div className="auth-hero">
         <span className="wordmark">{APP_SLUG}<span>.</span></span>
         <h1 className="screen-title">Your campus, in one place.</h1>
-        <p>For the {campuses?.length ? campuses.map((c) => c.name).join(', ') : 'campus'} community: students, staff and alumni. Sign in or join with your campus email.</p>
       </div>
 
       <form className="auth-form" onSubmit={onSubmit} noValidate>
