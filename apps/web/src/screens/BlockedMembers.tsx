@@ -26,7 +26,7 @@ export function BlockedMembers() {
   return (
     <>
       <header className="topbar">
-        <Link to="/settings" className="icon-btn" aria-label="Back to settings"><Icon name="back" /></Link>
+        <Link to="/settings/privacy" className="icon-btn" aria-label="Back to privacy and safety"><Icon name="back" /></Link>
         <h1 className="topbar-title">Blocked members</h1>
         <span style={{ width: 44 }} />
       </header>

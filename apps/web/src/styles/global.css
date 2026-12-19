@@ -150,9 +150,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .btn-link { display: flex; align-items: center; justify-content: center; text-decoration: none; height: 44px; }
 .settings { display: flex; flex-direction: column; gap: 4px; }
 .settings-row { display: flex; align-items: center; min-height: 52px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-decoration: none; font-size: 16px; text-align: left; }
-.settings-label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-3); margin: 24px 4px 4px; }
-.settings-email { margin: 0 4px 4px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
-.settings-logout { margin-top: 16px; }
+.settings-nav { gap: 8px; }
+.settings-nav-name { flex: 1; min-width: 0; }
+.settings-nav-value { color: var(--text-3); font-size: 15px; }
+.settings-nav-arrow { width: 18px; height: 18px; color: var(--text-3); flex: none; }
+.settings-check { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.settings-email { margin: 4px 4px 8px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
 .danger-zone { margin-top: 28px; padding: 16px; border-radius: var(--radius-m); border: 1.5px solid var(--danger-line); display: flex; flex-direction: column; gap: 12px; }
 .danger-zone h2 { font-size: 18px; color: var(--danger); }
 .danger-zone p { margin: 0; font-size: 14px; }
@@ -619,9 +622,6 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 .help-foot { padding: 16px; }
 
 /* ---------- Appearance (Settings) ---------- */
-.settings-appearance { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 4px; border-bottom: 1px solid var(--line); font-size: 16px; }
-.settings-appearance .segmented { margin: 0; padding: 0; flex: none; }
-.settings-appearance .segmented button { padding: 0 12px; }
 
 /* ---------- Personal email (keep access after graduating) ---------- */
 .linked-email { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-m); background: var(--surface-2); overflow-wrap: anywhere; }

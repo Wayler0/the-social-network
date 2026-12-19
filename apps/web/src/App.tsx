@@ -31,7 +31,7 @@ import { FollowSuggestions } from './screens/FollowSuggestions';
 import { Profile } from './screens/Profile';
 import { UserProfile } from './screens/UserProfile';
 import { ReelsComingSoon } from './screens/ReelsComingSoon';
-import { Settings } from './screens/Settings';
+import { AccountSettings, AppearanceSettings, HelpSettings, PrivacySettings, Settings } from './screens/Settings';
 import { PrivacyPolicy, Terms } from './screens/Legal';
 import { StoryNew } from './screens/StoryNew';
 import { StoryPage } from './screens/StoryPage';
@@ -103,6 +103,10 @@ export function App() {
         <Route element={<div className="shell"><Outlet /></div>}>
           <Route path="/profile/edit" element={<EditProfile />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/settings/account" element={<AccountSettings />} />
+          <Route path="/settings/appearance" element={<AppearanceSettings />} />
+          <Route path="/settings/privacy" element={<PrivacySettings />} />
+          <Route path="/settings/help" element={<HelpSettings />} />
           <Route path="/settings/notifications" element={<NotificationSettings />} />
           <Route path="/settings/blocked" element={<BlockedMembers />} />
           <Route path="/create" element={<Compose />} />

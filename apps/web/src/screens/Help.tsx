@@ -30,11 +30,11 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   { q: 'How do I install the app?',
     a: <>On Android, tap <strong>Install</strong> when the banner appears, or use the browser menu and choose <em>Install app</em> or <em>Add to Home screen</em>. On iPhone, tap Share, then <em>Add to Home Screen</em>.</> },
   { q: 'What happens to my account when I graduate?',
-    a: <>The university closes your student email soon after graduation. Before that, go to <Link to="/settings/personal-email">Settings → Keep access after graduating</Link> and link a personal email. After graduating, choose “Graduated? Sign in with your linked personal email” on the sign-in screen.</> },
+    a: <>The university closes your student email soon after graduation. Before that, go to <Link to="/settings/personal-email">Settings → Account → Keep access after graduating</Link> and link a personal email. After graduating, choose “Graduated? Sign in with your linked personal email” on the sign-in screen.</> },
   { q: 'Is this the official university app?',
     a: <>No. {APP_NAME} is an independent app built by students for the campus community. Official offices have verified accounts on it, marked OFFICIAL.</> },
   { q: 'How do I download or delete my data?',
-    a: <>In <Link to="/settings">Settings</Link>: <strong>Download my data</strong> gives you a file with everything we hold about you. <strong>Delete account</strong> removes your profile and logs you out everywhere. Read more in the <Link to="/privacy">privacy policy</Link>.</> },
+    a: <>In <Link to="/settings/privacy">Settings → Privacy and safety</Link>, <strong>Download my data</strong> gives you a file with everything we hold about you. In <Link to="/settings/account">Settings → Account</Link>, <strong>Delete account</strong> removes your profile and logs you out everywhere. Read more in the <Link to="/privacy">privacy policy</Link>.</> },
 ];
 
 export function Help() {
@@ -54,7 +54,7 @@ export function Help() {
             <p>{x.a}</p>
           </details>
         ))}
-        <p className="muted help-foot">Still stuck? Use <strong>Send feedback</strong> in <Link to="/settings">Settings</Link> and tell us what happened.</p>
+        <p className="muted help-foot">Still stuck? Use <strong>Send feedback</strong> in <Link to="/settings/help">Settings → Help and feedback</Link> and tell us what happened.</p>
       </div>
     </div>
   );
