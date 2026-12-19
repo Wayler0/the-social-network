@@ -23,11 +23,12 @@ function tileText(p: Post): string {
 const TINTS = ['violet', 'mint', 'sunshine', 'coral'] as const;
 
 /**
- * Profile posts as small previews, three to a row (team, 19 Dec 2026). A tap opens the post.
+ * Profile posts as small previews, three to a row (team, 19 Dec 2026). A tap opens `href`:
+ * the profile's posts as a feed, starting at that post (or the post itself by default).
  * Photos fill the tile; text posts show their first lines on a soft colour; a shared event
  * without a poster shows its date and title. Each tile shows its likes.
  */
-export function PostGrid({ posts }: { posts: Post[] }) {
+export function PostGrid({ posts, href = (p) => `/post/${p.id}` }: { posts: Post[]; href?: (p: Post) => string }) {
   return (
     <ul className="post-grid">
       {posts.map((p, i) => {
@@ -36,7 +37,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
         const label = `${p.event ? 'Event' : p.repostOf ? 'Repost' : 'Post'}: ${text.slice(0, 80) || 'photo'}`;
         return (
           <li key={p.id}>
-            <Link to={`/post/${p.id}`} className={`post-tile${img ? '' : ` tile-plain tile-${TINTS[i % TINTS.length]}`}`} aria-label={label}>
+            <Link to={href(p)} className={`post-tile${img ? '' : ` tile-plain tile-${TINTS[i % TINTS.length]}`}`} aria-label={label}>
               {img
                 ? <img src={img} alt="" loading="lazy" decoding="async" />
                 : p.event && !p.body

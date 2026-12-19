@@ -44,11 +44,11 @@ export function Profile() {
         <button type="button" role="tab" aria-selected={tab === 'saved'} className={tab === 'saved' ? 'active' : ''} onClick={() => show('saved')}>Saved</button>
       </div>
       {tab === 'posts'
-        ? <PostList key="posts" load={loadPosts} layout="grid" empty={<>
+        ? <PostList key="posts" load={loadPosts} layout="grid" tileHref={(p) => `/profile/posts?start=${p.id}`} empty={<>
             <p>No posts yet.</p>
             <Link to="/create" className="btn btn-link" style={{ maxWidth: 200 }}>Write a post</Link>
           </>} />
-        : <PostList key="saved" load={loadSaved} layout="grid" onSaveChange="remove-unsaved" empty={<>
+        : <PostList key="saved" load={loadSaved} layout="grid" tileHref={(p) => `/profile/saved?start=${p.id}`} onSaveChange="remove-unsaved" empty={<>
             <p>No saved posts yet. Only you can see them.</p>
           </>} />}
     </>

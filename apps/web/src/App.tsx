@@ -30,6 +30,7 @@ import { PostDetail } from './screens/PostDetail';
 import { FollowList } from './screens/FollowList';
 import { FollowSuggestions } from './screens/FollowSuggestions';
 import { Profile } from './screens/Profile';
+import { ProfilePosts } from './screens/ProfilePosts';
 import { UserProfile } from './screens/UserProfile';
 import { ReelsComingSoon } from './screens/ReelsComingSoon';
 import { AccountSettings, AppearanceSettings, HelpSettings, PrivacySettings, Settings } from './screens/Settings';
@@ -137,9 +138,12 @@ export function App() {
           <Route path="today" element={<Today />} />
           <Route path="reels" element={<ReelsComingSoon />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="profile/posts" element={<ProfilePosts which="mine" />} />
+          <Route path="profile/saved" element={<ProfilePosts which="saved" />} />
           <Route path="profile/followers" element={<FollowList which="followers" />} />
           <Route path="profile/following" element={<FollowList which="following" />} />
           <Route path="u/:id" element={<UserProfile />} />
+          <Route path="u/:id/posts" element={<ProfilePosts which="user" />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="messages" element={<Placeholder title="Messages" text="End-to-end encrypted chat arrives in v0.2." />} />
         </Route>
