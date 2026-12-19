@@ -10,11 +10,17 @@ import { PostGrid } from './PostGrid';
  * Likes, saves and deletes made here also reach the Home feed. `key` it by what it lists,
  * so switching lists starts fresh.
  */
-export function PostList({ load, empty, onSaveChange, layout = 'list' }: {
+export function PostList({ load, empty, onSaveChange, layout = 'list', tileHref, startAt, onPostTap }: {
   load: (cursor: string | null) => Promise<Page<Post>>;
   empty: ReactNode;
-  /** 'grid': small previews, three to a row (the Profile tab); a tap opens the post. */
+  /** 'grid': small previews, three to a row (the Profile tab); a tap opens `tileHref`. */
   layout?: 'list' | 'grid';
+  /** Grid only: where a tile opens. Default: the post itself. */
+  tileHref?: (p: Post) => string;
+  /** List only: scroll to this post once it has loaded, loading more pages until it appears. */
+  startAt?: string | null;
+  /** List only: a tap inside a post's card (so Back can return to that post). */
+  onPostTap?: (id: string) => void;
   /** Saved list: drop a post as soon as it is unsaved. */
   onSaveChange?: 'remove-unsaved';
 }) {
@@ -23,6 +29,7 @@ export function PostList({ load, empty, onSaveChange, layout = 'list' }: {
   const [status, setStatus] = useState<'loading' | 'ready' | 'more' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
+  const [startShown, setStartShown] = useState(!startAt);
 
   const fetchPage = useCallback(async (from: string | null) => {
     setStatus(from ? 'more' : 'loading'); setError(null);
@@ -51,6 +58,22 @@ export function PostList({ load, empty, onSaveChange, layout = 'list' }: {
     return () => io.disconnect();
   }, [cursor, status, fetchPage]);
 
+  // Opened from a grid tile: keep loading until the tapped post is in the list, then scroll to it.
+  // Stop after 10 pages so a post that has since gone never loads the whole history.
+  const pagesForStart = useRef(0);
+  useEffect(() => {
+    if (startShown || layout !== 'list' || status !== 'ready') return;
+    if (posts.some((p) => p.id === startAt)) {
+      setStartShown(true);
+      requestAnimationFrame(() => document.getElementById(`post-${startAt}`)?.scrollIntoView({ block: 'start' }));
+    } else if (cursor && pagesForStart.current < 10) {
+      pagesForStart.current += 1;
+      void fetchPage(cursor);
+    } else {
+      setStartShown(true);
+    }
+  }, [posts, status, cursor, startAt, startShown, layout, fetchPage]);
+
   const change = (p: Post) => {
     patchPost(p);
     setPosts((list) => (onSaveChange === 'remove-unsaved' && !p.savedByMe
@@ -74,8 +97,12 @@ export function PostList({ load, empty, onSaveChange, layout = 'list' }: {
   return (
     <div className="feed">
       {layout === 'grid'
-        ? <PostGrid posts={posts} />
-        : posts.map((p) => <PostCard key={p.id} post={p} onChange={change} onRemoved={removed} onBlocked={blocked} />)}
+        ? <PostGrid posts={posts} href={tileHref} />
+        : posts.map((p) => (
+          <div key={p.id} id={`post-${p.id}`} className="post-anchor" onClickCapture={onPostTap ? () => onPostTap(p.id) : undefined}>
+            <PostCard post={p} onChange={change} onRemoved={removed} onBlocked={blocked} />
+          </div>
+        ))}
       <div ref={sentinel} />
       {status === 'more' && <p className="feed-foot" role="status">Loading more…</p>}
       {status === 'error' && (
