@@ -508,7 +508,9 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     expect(data.groups).toHaveLength(1);                                                                  // the class group
     expect(data.sessions).toEqual([expect.objectContaining({ device: 'test', ip: '10.7.0.1' })]);
     expect(res.body).not.toContain(other.email);
-    expect(res.body).not.toContain('777');
+    // The other member's reg number, in either form. ('777' alone can turn up inside a random id.)
+    expect(res.body).not.toContain('00777');
+    expect(res.body).not.toContain('ABT5777');
     expect(res.body).not.toContain('harassment');
   });
 
