@@ -103,7 +103,6 @@ button { cursor: pointer; }
 .auth-hero .wordmark { font-size: 40px; }
 .auth-hero p { margin: 0; font-size: 17px; color: var(--text-2); }
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
-.auth-foot { margin-top: auto; font-size: 13px; color: var(--text-3); text-align: center; }
 .back-link { align-self: flex-start; margin-left: -10px; }
 
 .code-inputs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
