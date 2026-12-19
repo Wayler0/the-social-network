@@ -111,8 +111,8 @@ export async function safetyRoutes(app: FastifyInstance, { db }: { db: Db }) {
   }
 
   app.get('/api/me/blocks', async (req) => {
-    const { rows } = await db.query<{ id: string; name: string | null }>(
-      `select u.id, u.name from blocks b join users u on u.id = b.blocked_id
+    const { rows } = await db.query<{ id: string; name: string | null; photoUrl: string | null }>(
+      `select u.id, u.name, u.photo_url as "photoUrl" from blocks b join users u on u.id = b.blocked_id
         where b.blocker_id = $1 and u.deleted_at is null
         order by b.created_at desc`,
       [req.auth!.userId],

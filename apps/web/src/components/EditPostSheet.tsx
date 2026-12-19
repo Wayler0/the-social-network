@@ -10,7 +10,7 @@ export function EditPostSheet({ post, onSaved, onClose }: { post: Post; onSaved:
   const [error, setError] = useState<string | null>(null);
   const trimmed = body.trim();
   const tooLong = trimmed.length > POST_MAX;
-  const canSave = !busy && !tooLong && (trimmed.length > 0 || !!post.event) && trimmed !== post.body;
+  const canSave = !busy && !tooLong && (trimmed.length > 0 || !!post.event || !!post.image || !!post.repostOf) && trimmed !== post.body;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();

@@ -50,6 +50,8 @@ describe.skipIf(!url)('Editing posts (real database, seed data)', () => {
   it('unchanged text is not an edit; empty text, others and unknown posts are refused', async () => {
     const same = await as('cynthia', 'PATCH', `/api/posts/${P('photo')}`, { body: 'Sunset from the hostel roof this evening.' });
     expect(same.json().editedAt).toBeNull();
+    // Empty text is refused for a post with no photo (a photo post may drop its caption: posts.test.ts).
+    await client.query('update posts set image_id = null where id = $1', [P('photo')]);
     expect((await as('cynthia', 'PATCH', `/api/posts/${P('photo')}`, { body: '   ' })).statusCode).toBe(400);
     expect((await as('brian', 'PATCH', `/api/posts/${P('photo')}`, { body: 'Hacked' })).statusCode).toBe(403);
     expect((await as('cynthia', 'PATCH', `/api/posts/${seedId('post:nope')}`, { body: 'x' })).statusCode).toBe(404);

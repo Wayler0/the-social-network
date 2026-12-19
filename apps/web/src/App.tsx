@@ -23,6 +23,7 @@ import { GroupNew, Groups } from './screens/Groups';
 import { Today } from './screens/Today';
 import { Notifications } from './screens/Notifications';
 import { NotificationSettings } from './screens/NotificationSettings';
+import { BlockedMembers } from './screens/BlockedMembers';
 import { Onboarding } from './screens/Onboarding';
 import { PostDetail } from './screens/PostDetail';
 import { FollowList } from './screens/FollowList';
@@ -103,6 +104,7 @@ export function App() {
           <Route path="/profile/edit" element={<EditProfile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/settings/notifications" element={<NotificationSettings />} />
+          <Route path="/settings/blocked" element={<BlockedMembers />} />
           <Route path="/create" element={<Compose />} />
           <Route path="/story/new" element={<StoryNew />} />
           <Route path="/story/:id" element={<StoryPage />} />

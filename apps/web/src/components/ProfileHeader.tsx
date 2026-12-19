@@ -14,7 +14,7 @@ export type ProfileFacts = {
   interests?: string[];
 };
 
-export type FollowCounts = { followerCount: number; followingCount: number };
+export type FollowCounts = { followerCount: number; followingCount: number; likeCount?: number };
 
 /**
  * Photo, name, member type, badges, course and year, follower counts: the same on your profile
@@ -50,6 +50,7 @@ export function ProfileHeader({ p, campusName, counts, listLinks = false, extra,
           <p className="profile-counts">
             {count(counts.followerCount, counts.followerCount === 1 ? 'follower' : 'followers', '/profile/followers')}
             {count(counts.followingCount, 'following', '/profile/following')}
+            {counts.likeCount !== undefined && <span className="profile-count"><strong>{counts.likeCount}</strong> {counts.likeCount === 1 ? 'like' : 'likes'}</span>}
           </p>
         )}
       </div>

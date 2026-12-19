@@ -237,7 +237,7 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
     const { rows } = await db.query<{
       id: string; name: string | null; photo_url: string | null; member_type: string; course: string | null;
       year_of_study: number | null; graduation_year: number | null; interests: string[]; roles: string[];
-      is_following: boolean; follows_you: boolean; follower_count: number; following_count: number;
+      is_following: boolean; follows_you: boolean; follower_count: number; following_count: number; like_count: number;
     }>(
       `select u.id, u.name, u.photo_url, u.member_type, u.course, u.year_of_study, u.graduation_year, u.interests,
               exists (select 1 from follows f where f.follower_id = $1 and f.target_type = 'user' and f.target_id = u.id) as is_following,
@@ -245,6 +245,10 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
               (select count(*) from follows f join users fu on fu.id = f.follower_id
                 where f.target_type = 'user' and f.target_id = u.id and fu.deleted_at is null)::int as follower_count,
               (select count(*) from follows f where f.follower_id = u.id)::int as following_count,
+              -- Reactions on their own posts (not office posts), while the post is up.
+              (select count(*) from likes l join posts lp on lp.id = l.post_id
+                where lp.author_user_id = u.id and lp.author_office_id is null
+                  and lp.deleted_at is null and lp.hidden_at is null)::int as like_count,
               coalesce(array(select distinct r.role from roles r
                               where r.user_id = u.id and r.starts_at <= clock_timestamp()
                                 and (r.ends_at is null or r.ends_at > clock_timestamp())
@@ -261,6 +265,8 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
       yearOfStudy: u.year_of_study, graduationYear: u.graduation_year, interests: u.interests, badges: badgesFor(u.roles),
       isFollowing: u.is_following, followsYou: u.follows_you,
       followerCount: u.follower_count, followingCount: u.following_count,
+      /** Total reactions on their posts. */
+      likeCount: u.like_count,
     };
   });
 
@@ -304,6 +310,10 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
       const email = rows[0]?.email ?? null;
       const personalEmail = rows[0]?.personal_email ?? null;
       const images = (await tx.query<{ id: string }>('select id from images where user_id = $1', [userId])).rows.map((r) => r.id);
+      // A photo post with no caption has nothing left once its photo goes, so it goes too.
+      await tx.query(`update posts set deleted_at = clock_timestamp()
+                        where author_user_id = $1 and image_id is not null and deleted_at is null
+                          and btrim(body) = '' and event_id is null and repost_of is null`, [userId]);
       await tx.query('update posts set image_id = null where author_user_id = $1 and image_id is not null', [userId]);
       await tx.query(
         `update users set email = null, personal_email = null, personal_email_linked_at = null, name = null, photo_url = null, photo_image_id = null, course = null,

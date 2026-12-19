@@ -58,7 +58,7 @@ describe.skipIf(!url)('feed, posts, comments and likes (real database, seed data
   afterEach(async () => { await client.query('rollback'); });
 
   /** Requests as a seed member (signed in with a real session cookie), or as nobody. */
-  async function as(who: string | null, method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) {
+  async function as(who: string | null, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, payload?: object) {
     let token = who ? tokens.get(who) : undefined;
     if (who && !token) {
       token = await createSession(client, U(who), { userAgent: 'test', ip: '10.8.0.1' });
@@ -193,6 +193,21 @@ describe.skipIf(!url)('feed, posts, comments and likes (real database, seed data
       expect(res.json().image).toEqual({ url: `/media/2026/11/${mine}/1080.webp`, width: 1080, height: 1350 });
       expect((await post('cynthia', { body: 'Again', imageId: mine })).json().error).toBe('invalid_input');
       expect((await post('cynthia', { body: 'Theirs', imageId: await uploadedImage('brian') })).json().error).toBe('invalid_input');
+    });
+
+    it('a photo post needs no caption, and keeps one once edited only if it has its photo', async () => {
+      const image = await uploadedImage('cynthia');
+      const res = await post('cynthia', { body: '  ', imageId: image });
+      expect(res.statusCode).toBe(201);
+      expect(res.json()).toMatchObject({ body: '', image: { width: 1080 } });
+      const id = res.json().id;
+      expect((await as('cynthia', 'PATCH', `/api/posts/${id}`, { body: 'Sunrise' })).json().body).toBe('Sunrise');
+      expect((await as('cynthia', 'PATCH', `/api/posts/${id}`, { body: '' })).json().body).toBe('');
+      const text = (await post('cynthia', { body: 'words only' })).json().id;
+      expect((await as('cynthia', 'PATCH', `/api/posts/${text}`, { body: '' })).json().error).toBe('invalid_input');
+      // Deleting it drops the photo, and the empty post stays deleted.
+      expect((await as('cynthia', 'DELETE', `/api/posts/${id}`)).statusCode).toBe(204);
+      expect((await client.query('select image_id from posts where id = $1', [id])).rows[0].image_id).toBeNull();
     });
 
     it('posts in a group only as an active member, and in a club only as an admin', async () => {
