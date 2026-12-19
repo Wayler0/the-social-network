@@ -3,15 +3,18 @@ import { ApiError } from '../lib/api';
 import type { Page, Post } from '../lib/feed';
 import { patchPost, removeAuthor, removePost } from '../lib/feed-store';
 import { PostCard } from './PostCard';
+import { PostGrid } from './PostGrid';
 
 /**
  * A list of posts loaded page by page as you scroll (a profile's posts, saved posts).
  * Likes, saves and deletes made here also reach the Home feed. `key` it by what it lists,
  * so switching lists starts fresh.
  */
-export function PostList({ load, empty, onSaveChange }: {
+export function PostList({ load, empty, onSaveChange, layout = 'list' }: {
   load: (cursor: string | null) => Promise<Page<Post>>;
   empty: ReactNode;
+  /** 'grid': small previews, three to a row (the Profile tab); a tap opens the post. */
+  layout?: 'list' | 'grid';
   /** Saved list: drop a post as soon as it is unsaved. */
   onSaveChange?: 'remove-unsaved';
 }) {
@@ -70,7 +73,9 @@ export function PostList({ load, empty, onSaveChange }: {
 
   return (
     <div className="feed">
-      {posts.map((p) => <PostCard key={p.id} post={p} onChange={change} onRemoved={removed} onBlocked={blocked} />)}
+      {layout === 'grid'
+        ? <PostGrid posts={posts} />
+        : posts.map((p) => <PostCard key={p.id} post={p} onChange={change} onRemoved={removed} onBlocked={blocked} />)}
       <div ref={sentinel} />
       {status === 'more' && <p className="feed-foot" role="status">Loading more…</p>}
       {status === 'error' && (
