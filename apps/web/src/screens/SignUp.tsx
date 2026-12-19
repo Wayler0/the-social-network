@@ -59,9 +59,7 @@ export function SignUp() {
           />
           {error
             ? <span id="email-help" className="error" role="alert">{error}</span>
-            : <span id="email-help" className="hint">{personal
-              ? 'Only works if you linked it in Settings before graduating.'
-              : 'We’ll send a 6-digit code to this address.'}</span>}
+            : personal && <span id="email-help" className="hint">Only works if you linked it in Settings before graduating.</span>}
         </div>
         {(offerPersonal || personal) && (
           <button type="button" className="linkish" onClick={() => { setPersonal(!personal); setError(null); setOfferPersonal(false); }}>
