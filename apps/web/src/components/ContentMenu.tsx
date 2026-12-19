@@ -97,7 +97,7 @@ export function ContentMenu({ kind, targetId, author, isOwn, canDelete, onDelete
   if (step === 'block') {
     return (
       <Sheet title={`Block ${author.name}?`} onClose={onClose}>
-        <p className="sheet-text">You won’t see each other’s posts and comments. They aren’t told. You can unblock them in Settings.</p>
+        <p className="sheet-text">You won’t see each other’s posts and comments. They aren’t told. You can unblock them in Settings, under Blocked members.</p>
         {error && <p className="error" role="alert">{error}</p>}
         <div className="sheet-actions">
           <button type="button" className="btn danger" disabled={busy}

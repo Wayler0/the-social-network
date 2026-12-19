@@ -115,7 +115,7 @@ describe.skipIf(!url)('report and block (real database, seed data)', () => {
       expect((await as('cynthia', 'PUT', `/api/users/${U('esther')}/block`)).statusCode).toBe(204);     // idempotent
       expect((await as('cynthia', 'GET', `/api/posts/${mine}`)).statusCode).toBe(404);
       expect((await as('esther', 'GET', `/api/users/${U('cynthia')}`)).statusCode).toBe(404);
-      expect((await as('cynthia', 'GET', '/api/me/blocks')).json()).toEqual({ items: [{ id: U('esther'), name: expect.any(String) }] });
+      expect((await as('cynthia', 'GET', '/api/me/blocks')).json()).toEqual({ items: [{ id: U('esther'), name: expect.any(String), photoUrl: null }] });
 
       expect((await as('cynthia', 'DELETE', `/api/users/${U('esther')}/block`)).statusCode).toBe(204);
       expect((await as('cynthia', 'DELETE', `/api/users/${U('esther')}/block`)).statusCode).toBe(204);

@@ -174,11 +174,15 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
         const tile = dateTile(ev.startsAt);
         return (
           <Link to={`/events/${ev.id}`} className={`post-event${ev.cancelled ? ' cancelled' : ''}`}>
-            <span className="date-tile" aria-hidden="true"><span>{tile.month}</span><strong>{tile.day}</strong></span>
-            <span className="post-event-main">
-              <strong className="post-event-title">{ev.title}</strong>
-              <span className="post-meta">{ev.cancelled ? 'Cancelled' : whenText(ev.startsAt, null)}{ev.location ? ` · ${ev.location}` : ''}</span>
-              <span className="post-meta">{ev.goingCount} going{ev.myRsvp ? ` · You’re ${ev.myRsvp === 'going' ? 'going' : 'interested'}` : ''}</span>
+            {ev.image && <img className="post-event-poster" src={ev.image.url} width={ev.image.width} height={ev.image.height}
+              alt="" loading="lazy" decoding="async" />}
+            <span className="post-event-row">
+              <span className="date-tile" aria-hidden="true"><span>{tile.month}</span><strong>{tile.day}</strong></span>
+              <span className="post-event-main">
+                <strong className="post-event-title">{ev.title}</strong>
+                <span className="post-meta">{ev.cancelled ? 'Cancelled' : whenText(ev.startsAt, null)}{ev.location ? ` · ${ev.location}` : ''}</span>
+                <span className="post-meta">{ev.goingCount} going{ev.myRsvp ? ` · You’re ${ev.myRsvp === 'going' ? 'going' : 'interested'}` : ''}</span>
+              </span>
             </span>
           </Link>
         );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { FeedbackSheet } from '../components/FeedbackPrompt';
@@ -11,17 +11,138 @@ import { forgetLastEmail } from '../lib/last-email';
 import { APP_NAME } from '../config';
 import { setTheme, useTheme, type ThemeChoice } from '../lib/theme';
 
-/** Settings and account: log out and delete account (CLAUDE.md sections 4.1 and 10). */
+/*
+ * Settings (CLAUDE.md sections 4.1 and 10). A short list; each row opens its own page
+ * (team, 19 Dec 2026), so no page holds more than a handful of options.
+ *   /settings             Emergency help, Account, Notifications, Appearance, Privacy and safety, Help and feedback
+ *   /settings/account     Edit profile, Keep access after graduating, Log out, Delete account
+ *   /settings/appearance  Dark, Light, Same as phone
+ *   /settings/privacy     Blocked members, Download my data, Privacy policy
+ *   /settings/help        Questions and answers, Send feedback, install, Terms
+ */
+
+function SettingsTop({ title, back = '/settings', backLabel = 'Back to settings' }: { title: string; back?: string; backLabel?: string }) {
+  return (
+    <header className="topbar">
+      <Link to={back} className="icon-btn" aria-label={backLabel}><Icon name="back" /></Link>
+      <h1 className="topbar-title">{title}</h1>
+      <span style={{ width: 44 }} />
+    </header>
+  );
+}
+
+/** A row that opens another page: its name, an optional current value, and an arrow. */
+function NavRow({ to, children, value, className = '' }: { to: string; children: ReactNode; value?: string; className?: string }) {
+  return (
+    <Link to={to} className={`settings-row settings-nav ${className}`}>
+      <span className="settings-nav-name">{children}</span>
+      {value && <span className="settings-nav-value">{value}</span>}
+      <Icon name="forward" className="settings-nav-arrow" />
+    </Link>
+  );
+}
+
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'Same as phone' },
+];
+
 export function Settings() {
+  const { me } = useAuth();
+  const theme = useTheme();
+  return (
+    <>
+      <SettingsTop title="Settings" back="/profile" backLabel="Back to profile" />
+      <div className="screen settings">
+        <NavRow to="/emergency" className="emergency-row">Emergency help</NavRow>
+        <NavRow to="/settings/account">Account</NavRow>
+        <NavRow to="/settings/notifications">Notifications</NavRow>
+        <NavRow to="/settings/appearance" value={THEMES.find((t) => t.value === theme)?.label}>Appearance</NavRow>
+        <NavRow to="/settings/privacy">Privacy and safety</NavRow>
+        <NavRow to="/settings/help">Help and feedback</NavRow>
+        {isModerator(me) && <NavRow to="/admin">{me?.isAdmin ? 'Admin' : 'Moderation'}</NavRow>}
+      </div>
+    </>
+  );
+}
+
+/** Account: who you're signed in as, your profile, after graduating, log out and delete. */
+export function AccountSettings() {
   const { me, signOut, setMe } = useAuth();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const install = useInstallState();
-  const [showIosHelp, setShowIosHelp] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  async function onDelete() {
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteMe();
+      forgetLastEmail();
+      await signOut().catch(() => undefined);
+      setMe(null);
+      navigate('/welcome', { replace: true });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Couldn’t delete your account. Try again.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <SettingsTop title="Account" />
+      <div className="screen settings">
+        <p className="settings-email">{me?.email}</p>
+        <NavRow to="/profile/edit">Edit profile</NavRow>
+        {me?.memberType !== 'staff' && (
+          <NavRow to="/settings/personal-email" value={me?.personalEmail ? 'On' : undefined}>Keep access after graduating</NavRow>
+        )}
+        <button className="settings-row" onClick={() => void signOut().then(() => navigate('/welcome', { replace: true }))}>Log out</button>
+
+        <div className="danger-zone">
+          <h2>Delete account</h2>
+          <p className="muted">Deletes your profile, photos and personal details, and logs you out everywhere. The text of your posts stays, shown as “Deleted member”. This can’t be undone.</p>
+          {!confirming ? (
+            <button className="btn danger" onClick={() => setConfirming(true)}>Delete my account</button>
+          ) : (
+            <div className="field">
+              <label htmlFor="confirm">Type DELETE to confirm</label>
+              <input id="confirm" className="input" autoCapitalize="characters" value={typed} onChange={(e) => setTyped(e.target.value)} />
+              {error && <span className="error" role="alert">{error}</span>}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="btn secondary" onClick={() => { setConfirming(false); setTyped(''); }} disabled={busy}>Cancel</button>
+                <button className="btn danger" onClick={onDelete} disabled={typed !== 'DELETE' || busy}>{busy ? 'Deleting…' : 'Delete forever'}</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Dark (the default), light, or follow the phone (remembered on this phone). */
+export function AppearanceSettings() {
+  const theme = useTheme();
+  return (
+    <>
+      <SettingsTop title="Appearance" />
+      <div className="screen settings" role="radiogroup" aria-label="Appearance">
+        {THEMES.map((t) => (
+          <button key={t.value} type="button" role="radio" aria-checked={theme === t.value}
+            className="settings-row settings-nav" onClick={() => setTheme(t.value)}>
+            <span className="settings-nav-name">{t.label}</span>
+            {theme === t.value && <Icon name="check" className="settings-check" />}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Privacy and safety: who you blocked, your data, and the policy. */
+export function PrivacySettings() {
   const [exporting, setExporting] = useState<'idle' | 'busy' | 'done' | string>('idle');
 
   /** Data Protection Act: a copy of everything we hold about the member, as a JSON file. */
@@ -46,99 +167,47 @@ export function Settings() {
     }
   }
 
-  async function onDelete() {
-    setBusy(true);
-    setError(null);
-    try {
-      await deleteMe();
-      forgetLastEmail();
-      await signOut().catch(() => undefined);
-      setMe(null);
-      navigate('/welcome', { replace: true });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Couldn’t delete your account. Try again.');
-      setBusy(false);
-    }
-  }
-
   return (
     <>
-      <header className="topbar">
-        <Link to="/profile" className="icon-btn" aria-label="Back to profile"><Icon name="back" /></Link>
-        <h1 className="topbar-title">Settings</h1>
-        <span style={{ width: 44 }} />
-      </header>
+      <SettingsTop title="Privacy and safety" />
       <div className="screen settings">
-        <p className="muted">Signed in as <strong style={{ color: 'var(--text)' }}>{me?.email}</strong></p>
-        <Link to="/emergency" className="settings-row emergency-row">Emergency help</Link>
-        <Link to="/profile/edit" className="settings-row">Edit profile</Link>
-        <Link to="/settings/notifications" className="settings-row">Notifications</Link>
-        <Appearance />
-        {me?.memberType !== 'staff' && (
-          <Link to="/settings/personal-email" className="settings-row">{me?.personalEmail ? 'Personal email for after graduating ✓' : 'Keep access after graduating'}</Link>
-        )}
-        {isModerator(me) && <Link to="/admin" className="settings-row">{me?.isAdmin ? 'Admin' : 'Moderation'}</Link>}
-        {install === 'available' && (
-          <button className="settings-row" onClick={() => void promptInstall()}>Install {APP_NAME} on this device</button>
-        )}
-        {(install === 'ios' || install === 'android-menu' || install === 'in-app') && (
-          <>
-            <button className="settings-row" onClick={() => setShowIosHelp((v) => !v)} aria-expanded={showIosHelp}>
-              {install === 'in-app' ? `Open ${APP_NAME} in your browser` : `Add ${APP_NAME} to your home screen`}
-            </button>
-            {showIosHelp && <p className="muted install-help"><InstallHelp state={install} /></p>}
-          </>
-        )}
+        <NavRow to="/settings/blocked">Blocked members</NavRow>
         <button className="settings-row" onClick={() => void downloadMyData()} disabled={exporting === 'busy'}>
           {exporting === 'busy' ? 'Preparing your data…' : 'Download my data'}
         </button>
         {exporting === 'done' && <p className="muted install-help" role="status">Downloaded: a file with everything {APP_NAME} holds about you.</p>}
         {exporting !== 'idle' && exporting !== 'busy' && exporting !== 'done' && <p className="error install-help" role="alert">{exporting}</p>}
-        <Link to="/help" className="settings-row">Help</Link>
-        <button className="settings-row" onClick={() => setFeedbackOpen(true)}>Send feedback</button>
-        {feedbackOpen && <FeedbackSheet onDone={() => setFeedbackOpen(false)} onLater={() => setFeedbackOpen(false)} />}
-        <Link to="/privacy" className="settings-row">Privacy policy</Link>
-        <Link to="/terms" className="settings-row">Terms and community guidelines</Link>
-        <button className="settings-row" onClick={() => void signOut().then(() => navigate('/welcome', { replace: true }))}>Log out</button>
-
-        <div className="danger-zone">
-          <h2>Delete account</h2>
-          <p className="muted">Your profile and personal details are deleted and you are logged out everywhere. Your posts stay, shown as “Deleted member”. This can’t be undone.</p>
-          {!confirming ? (
-            <button className="btn danger" onClick={() => setConfirming(true)}>Delete my account</button>
-          ) : (
-            <div className="field">
-              <label htmlFor="confirm">Type DELETE to confirm</label>
-              <input id="confirm" className="input" autoCapitalize="characters" value={typed} onChange={(e) => setTyped(e.target.value)} />
-              {error && <span className="error" role="alert">{error}</span>}
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button className="btn secondary" onClick={() => { setConfirming(false); setTyped(''); }} disabled={busy}>Cancel</button>
-                <button className="btn danger" onClick={onDelete} disabled={typed !== 'DELETE' || busy}>{busy ? 'Deleting…' : 'Delete forever'}</button>
-              </div>
-            </div>
-          )}
-        </div>
+        <NavRow to="/privacy">Privacy policy</NavRow>
       </div>
     </>
   );
 }
 
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' },
-];
-
-/** Dark (the default), light, or follow the phone (remembered on this phone). */
-function Appearance() {
-  const theme = useTheme();
+/** Help and feedback: questions and answers, feedback, installing the app, the rules. */
+export function HelpSettings() {
+  const install = useInstallState();
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
-    <div className="settings-appearance">
-      <span id="appearance-label">Appearance</span>
-      <div className="segmented" role="radiogroup" aria-labelledby="appearance-label">
-        {THEMES.map((t) => (
-          <button key={t.value} type="button" role="radio" aria-checked={theme === t.value}
-            className={theme === t.value ? 'active' : ''} onClick={() => setTheme(t.value)}>{t.label}</button>
-        ))}
+    <>
+      <SettingsTop title="Help and feedback" />
+      <div className="screen settings">
+        <NavRow to="/help">Questions and answers</NavRow>
+        <button className="settings-row" onClick={() => setFeedbackOpen(true)}>Send feedback</button>
+        {feedbackOpen && <FeedbackSheet onDone={() => setFeedbackOpen(false)} onLater={() => setFeedbackOpen(false)} />}
+        {install === 'available' && (
+          <button className="settings-row" onClick={() => void promptInstall()}>Install {APP_NAME} on this phone</button>
+        )}
+        {(install === 'ios' || install === 'android-menu' || install === 'in-app') && (
+          <>
+            <button className="settings-row" onClick={() => setShowInstallHelp((v) => !v)} aria-expanded={showInstallHelp}>
+              {install === 'in-app' ? `Open ${APP_NAME} in your browser` : `Add ${APP_NAME} to your home screen`}
+            </button>
+            {showInstallHelp && <p className="muted install-help"><InstallHelp state={install} /></p>}
+          </>
+        )}
+        <NavRow to="/terms">Terms and community guidelines</NavRow>
       </div>
-    </div>
+    </>
   );
 }
