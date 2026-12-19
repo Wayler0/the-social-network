@@ -43,6 +43,6 @@ Every post and comment has a "…" menu: report (8 reasons), block the author, a
 **Installable app (PWA):** `vite-plugin-pwa` writes the manifest and a service worker (`sw.js`) on `npm run build:web`.
 The service worker caches only the app itself (so it opens on a bad connection or offline), never API answers or photos.
 A new version shows a "Reload" bar instead of reloading by itself. Install only works over HTTPS (or `localhost`):
-try it with `npm run build:web && npm run preview -w apps/web`. Icons: change the logo in `scripts/make-icons.mjs`, then
+try it with `npm run build:web && npm run preview -w apps/web`. Icons: the logo (white "h" with a curled top on navy) is drawn in `scripts/make-icons.mjs`; after changing it,
 run `node apps/web/scripts/make-icons.mjs`. The web server must not cache `sw.js` (send `Cache-Control: no-cache`),
 or members get stuck on an old version.
