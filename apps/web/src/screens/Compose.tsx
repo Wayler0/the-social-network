@@ -11,7 +11,7 @@ import { RepostCard } from '../components/RepostCard';
 
 type Photo = { preview: string; imageId: string | null; uploading: boolean };
 
-/** New post: text (required) and one optional photo (issues #22, #32). `?group=<id>` posts into that group. */
+/** New post: text, one photo, or both (issues #22, #32; a photo needs no caption since 19 Dec). `?group=<id>` posts into that group. */
 export function Compose() {
   const navigate = useNavigate();
   const [search] = useSearchParams();
@@ -36,7 +36,7 @@ export function Compose() {
 
   const trimmed = body.trim();
   const tooLong = trimmed.length > POST_MAX;
-  const canPost = (trimmed.length > 0 || !!repostId) && !tooLong && !posting && !photo?.uploading;
+  const canPost = (trimmed.length > 0 || !!repostId || !!photo?.imageId) && !tooLong && !posting && !photo?.uploading;
 
   // A chosen photo opens the editor first (crop, zoom, rotate); only the edited photo is uploaded.
   const [original, setOriginal] = useState<File | null>(null);

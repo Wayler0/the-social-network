@@ -27,7 +27,7 @@ export type Post = {
   /** Saved by the viewer (private: nobody else is told). */
   savedByMe: boolean;
   /** A shared event's card (null when the event was deleted or hidden). */
-  event?: { id: string; title: string; location: string | null; startsAt: string; cancelled: boolean; goingCount: number; myRsvp: 'going' | 'interested' | null } | null;
+  event?: { id: string; title: string; location: string | null; startsAt: string; cancelled: boolean; goingCount: number; myRsvp: 'going' | 'interested' | null; image?: PostImage | null } | null;
   /** Whether you follow the author: a Follow button shows next to the name when you don't. */
   followingAuthor: boolean;
   createdAt: string;
@@ -67,7 +67,7 @@ export type PublicProfile = {
   id: string; name: string | null; photoUrl: string | null; memberType: MemberTypeFull;
   course: string | null; yearOfStudy: number | null; graduationYear: number | null;
   interests: string[]; badges: string[];
-  isFollowing: boolean; followsYou: boolean; followerCount: number; followingCount: number;
+  isFollowing: boolean; followsYou: boolean; followerCount: number; followingCount: number; likeCount?: number;
 };
 export const getUser = (id: string) => call<PublicProfile>('GET', `/api/users/${encodeURIComponent(id)}`);
 
@@ -126,6 +126,9 @@ export const report = (targetType: ReportTarget, targetId: string, reason: Repor
   call<{ received: true }>('POST', '/api/reports', { targetType, targetId, reason, ...(details ? { details } : {}) });
 
 export const blockUser = (id: string) => call<void>('PUT', `/api/users/${encodeURIComponent(id)}/block`);
+export const unblockUser = (id: string) => call<void>('DELETE', `/api/users/${encodeURIComponent(id)}/block`);
+export type BlockedMember = { id: string; name: string | null; photoUrl: string | null };
+export const getBlocked = () => call<{ items: BlockedMember[] }>('GET', '/api/me/blocks');
 
 /** "1 comment", "3 comments". */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

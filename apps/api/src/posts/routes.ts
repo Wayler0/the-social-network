@@ -72,7 +72,7 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
   // ---- POST /api/posts   { body, imageId?, groupId?, officeId? }
   app.post('/api/posts', async (req, reply) => {
     const body = parse(z.object({
-      /** Required, except when sharing an event (then a caption is optional). */
+      /** Required, except with a photo, a shared event or a repost (then a caption is optional). */
       body: z.string().transform((s) => s.trim()).pipe(z.string().max(2000)).default(''),
       /** Share an event as this post: it shows the event's card. */
       eventId: z.string().uuid().optional(),
@@ -87,7 +87,7 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
     }).strict().refine((b) => !b.announcement || b.groupId, { message: 'announcement: only in a club (send groupId)' })
       .refine((b) => !b.repostOf || (!b.groupId && !b.eventId && !b.imageId && !b.officeId && !b.announcement),
         { message: 'repostOf: a repost goes to the feed and has only an optional comment' })
-      .refine((b) => b.body.length > 0 || b.eventId || b.repostOf, { message: 'body: cannot be empty' }), req.body, reply);
+      .refine((b) => b.body.length > 0 || b.eventId || b.repostOf || b.imageId, { message: 'body: cannot be empty' }), req.body, reply);
     if (!body) return;
     if (!(await requireCompleteProfile(db, req, reply))) return;
     const viewer = req.auth!;
@@ -230,7 +230,7 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
     const post = params.success ? await loadPost(db, viewer, params.data.id) : null;
     if (!post) return fail(reply, 404, 'not_found', 'Post not found.');
     if (post.author_id !== viewer.userId) return fail(reply, 403, 'forbidden', 'You can only edit your own posts.');
-    if (body.body.length === 0 && !post.event_id && !post.repost_of_id) return fail(reply, 400, 'invalid_input', 'body: cannot be empty');
+    if (body.body.length === 0 && !post.event_id && !post.repost_of_id && !post.image_path) return fail(reply, 400, 'invalid_input', 'body: cannot be empty');
     if (body.body === post.body) return postBody(post);
 
     const wait = await inTransaction(db, async (tx) => {
