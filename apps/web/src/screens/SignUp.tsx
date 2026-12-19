@@ -55,13 +55,11 @@ export function SignUp() {
             id="email" className="input" type="email" inputMode="email" autoComplete="email"
             autoCapitalize="none" spellCheck={false} placeholder={personal ? 'you@gmail.com' : campuses ? `you@${allowedDomains(campuses)[0]}` : 'you@your-campus-email'}
             value={email} onChange={(e) => { setEmail(e.target.value); if (error) setError(null); }}
-            aria-invalid={error ? 'true' : 'false'} aria-describedby="email-help"
+            aria-invalid={error ? 'true' : 'false'} aria-describedby={error || personal ? 'email-help' : undefined}
           />
           {error
             ? <span id="email-help" className="error" role="alert">{error}</span>
-            : <span id="email-help" className="hint">{personal
-              ? 'Only works if you linked it in Settings before graduating.'
-              : 'We’ll send a 6-digit code to this address.'}</span>}
+            : personal && <span id="email-help" className="hint">Only works if you linked it in Settings before graduating.</span>}
         </div>
         {(offerPersonal || personal) && (
           <button type="button" className="linkish" onClick={() => { setPersonal(!personal); setError(null); setOfferPersonal(false); }}>

@@ -7,10 +7,10 @@ import {
   type Me, type MemberTypeFull, type ProfileErrors, type ProfileInput, type StudentType,
 } from '../lib/profile';
 
-const studentTypes: { value: StudentType; label: string; hint: string }[] = [
-  { value: 'fresher', label: 'Fresher', hint: 'First year' },
-  { value: 'continuing', label: 'Continuing', hint: 'Year 2 or above' },
-  { value: 'alumni', label: 'Alumni', hint: 'Graduated' },
+const studentTypes: { value: StudentType; label: string }[] = [
+  { value: 'fresher', label: 'Fresher' },
+  { value: 'continuing', label: 'Continuing' },
+  { value: 'alumni', label: 'Alumni' },
 ];
 
 function initial(me: Me): ProfileInput {
@@ -110,10 +110,9 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
     <form className="auth-form" onSubmit={onSubmit} noValidate>
       <div className="field">
         <label htmlFor="name">Your name</label>
-        <input id="name" className="input" autoComplete="name" value={p.name} maxLength={80}
-          onChange={(e) => set('name', e.target.value)} aria-invalid={errors.name ? 'true' : 'false'} aria-describedby="name-msg" />
-        {errors.name ? <span id="name-msg" className="error">{errors.name}</span>
-          : <span id="name-msg" className="hint">Shown on your profile and posts.</span>}
+        <input id="name" className="input" autoComplete="name" value={p.name} maxLength={80} placeholder="Your name"
+          onChange={(e) => set('name', e.target.value)} aria-invalid={errors.name ? 'true' : 'false'} aria-describedby={errors.name ? 'name-msg' : undefined} />
+        {errors.name && <span id="name-msg" className="error">{errors.name}</span>}
       </div>
 
       {!staff && (
@@ -125,7 +124,6 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
                 <input type="radio" name="memberType" value={t.value} checked={p.memberType === t.value}
                   onChange={() => set('memberType', t.value)} />
                 <strong>{t.label}</strong>
-                <span>{t.hint}</span>
               </label>
             ))}
           </div>
@@ -137,7 +135,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
           <label htmlFor="course">Course</label>
           {p.course && !picking ? (
             <button type="button" id="course" className="input course-picked" onClick={() => { setPicking(true); setCourseQuery(''); }}
-              aria-describedby="course-msg">
+              aria-describedby={errors.course ? 'course-msg' : undefined}>
               <span>{p.course}</span><span className="linkish">Change</span>
             </button>
           ) : (
@@ -148,7 +146,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
                   setCourseQuery(e.target.value); setPicking(true);
                   if (programmes?.length === 0) set('course', e.target.value);   // no list for this campus: type it
                 }}
-                aria-invalid={errors.course ? 'true' : 'false'} aria-describedby="course-msg" aria-controls="course-list" />
+                aria-invalid={errors.course ? 'true' : 'false'} aria-describedby={errors.course ? 'course-msg' : undefined} aria-controls="course-list" />
               {programmes === null && <span className="muted small" role="status">Loading courses…</span>}
               {programmes && programmes.length > 0 && (
                 <ul id="course-list" className="course-suggest course-list" role="listbox" aria-label="Courses">
@@ -198,13 +196,12 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
       )}
 
       <div className="field">
-        <label htmlFor="number">{numberLabel}{!staff && <span className="muted"> (optional)</span>}</label>
+        <label htmlFor="number">{numberLabel}<span className="muted">{staff ? ' (private)' : ' (optional, private)'}</span></label>
         <input id="number" className="input" autoCapitalize="characters" spellCheck={false} maxLength={40}
           placeholder={staff ? 'Your staff number' : regFormat?.example ? `e.g. ${regFormat.example}` : 'As on your student ID'}
           value={p.memberNumber} onChange={(e) => set('memberNumber', e.target.value)}
-          aria-invalid={errors.memberNumber ? 'true' : 'false'} aria-describedby="number-msg" />
-        {errors.memberNumber ? <span id="number-msg" className="error">{errors.memberNumber}</span>
-          : <span id="number-msg" className="hint">Private: only you and the admins can see it.</span>}
+          aria-invalid={errors.memberNumber ? 'true' : 'false'} aria-describedby={errors.memberNumber ? 'number-msg' : undefined} />
+        {errors.memberNumber && <span id="number-msg" className="error">{errors.memberNumber}</span>}
         {taken && (disputeSent
           ? <span className="notice">Thanks. An admin will look into it and contact you.</span>
           : <button type="button" className="linkish" onClick={reportTaken}>This is my number. Report it.</button>)}
@@ -222,7 +219,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
             ))}
           </div>
           {errors.isUnder18 ? <span className="error">{errors.isUnder18}</span>
-            : <span className="hint">Members under 18 get safer settings, such as no messages from strangers.</span>}
+            : <span className="hint">Under-18s get safer settings.</span>}
         </fieldset>
       )}
 
