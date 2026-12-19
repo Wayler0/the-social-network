@@ -1,5 +1,5 @@
-import { useLayoutEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { Placeholder } from './components/Placeholder';
 import { useAuth } from './lib/auth';
@@ -78,17 +78,71 @@ function GuestOnly() {
   return status === 'signedIn' ? <Navigate to="/" replace /> : <Outlet />;
 }
 
-/** Each screen opens at the top. Home is the exception: it puts you back where you were in the feed. */
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useLayoutEffect(() => { if (pathname !== '/') window.scrollTo(0, 0); }, [pathname]);
+/** Where each history entry was scrolled to, so Back returns to the same spot. Memory only. */
+const scrollByEntry = new Map<string, number>();
+
+/**
+ * A new screen opens at the top; Back (or Forward) returns to the exact spot you left (team,
+ * 19 Dec 2026). Lists load after the screen appears, so the scroll is put back as the page grows,
+ * for up to 3 seconds or until you touch the screen. Home keeps its own place (lib/feed-store).
+ */
+function ScrollRestoration() {
+  const { pathname, key } = useLocation();
+  const navType = useNavigationType();
+  const lastPath = useRef(pathname);
+
+  useEffect(() => { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; }, []);
+
+  // Remember this entry's scroll as you scroll.
+  useEffect(() => {
+    if (pathname === '/') return;
+    let frame = 0;
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; scrollByEntry.set(key, window.scrollY); }); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+  }, [key, pathname]);
+
+  useLayoutEffect(() => {
+    const samePage = lastPath.current === pathname;
+    lastPath.current = pathname;
+    if (pathname === '/') return;
+    if (navType !== 'POP') {
+      if (!samePage) window.scrollTo(0, 0); // switching a tab on the same screen keeps your place
+      return;
+    }
+    const target = scrollByEntry.get(key) ?? 0;
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const events = ['touchstart', 'wheel', 'keydown', 'mousedown'] as const;
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    // Keep putting it back while the page is still growing (a list loading, counts arriving
+    // above it), and stop once it has held still for half a second.
+    const started = Date.now();
+    let steadySince = 0;
+    let lastHeight = -1;
+    let timer = 0;
+    const put = () => {
+      if (stopped) return;
+      if (Math.abs(window.scrollY - target) > 1) window.scrollTo(0, target);
+      const height = document.documentElement.scrollHeight;
+      const there = Math.abs(window.scrollY - target) <= 1;
+      if (!there || height !== lastHeight) steadySince = Date.now();
+      lastHeight = height;
+      if (Date.now() - started < 3000 && Date.now() - steadySince < 500) timer = window.setTimeout(put, 50);
+    };
+    put();
+    return () => {
+      stopped = true; window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, [key, pathname, navType]);
   return null;
 }
 
 export function App() {
   return (
     <>
-    <ScrollToTop />
+    <ScrollRestoration />
     <Routes>
       {/* Public: readable before signing in (linked from sign-up). */}
       <Route path="/privacy" element={<PrivacyPolicy />} />

@@ -48,8 +48,23 @@ export function appendPage(items: Post[], nextCursor: string | null) {
   set({ ...state, posts: [...state.posts, ...items.filter((p) => !seen.has(p.id))], cursor: nextCursor, done: nextCursor === null });
 }
 
+/**
+ * The newest copy of each post changed while the app is open, and posts deleted, so lists kept
+ * for Back (profile posts) show the like you just added on the post page.
+ */
+const latest = new Map<string, Post>();
+const gone = new Set<string>();
+const goneAuthors = new Set<string>();
+/** A kept list brought up to date with changes made since it was kept. */
+export function freshen(posts: Post[]): Post[] {
+  return posts
+    .filter((p) => !gone.has(p.id) && !(p.author.id && goneAuthors.has(p.author.id)))
+    .map((p) => latest.get(p.id) ?? p);
+}
+
 /** Keep the feed in step with changes made elsewhere (a like on the post page, a new comment). */
 export function patchPost(post: Post) {
+  latest.set(post.id, post);
   if (state.posts.some((p) => p.id === post.id)) set({ ...state, posts: state.posts.map((p) => (p.id === post.id ? post : p)) });
 }
 
@@ -65,14 +80,16 @@ export function setFollowingAuthor(authorId: string, following: boolean) {
 }
 
 export function removePost(id: string) {
+  gone.add(id);
   set({ ...state, posts: state.posts.filter((p) => p.id !== id) });
 }
 
 export function removeAuthor(authorId: string) {
+  goneAuthors.add(authorId);
   set({ ...state, posts: state.posts.filter((p) => p.author.id !== authorId) });
 }
 
 export function saveScroll(y: number) { state = { ...state, scrollY: y }; }
 
 /** Signing out: nothing from this account stays in memory (shared phones). */
-export function clearFeed() { set(EMPTY); }
+export function clearFeed() { latest.clear(); gone.clear(); goneAuthors.clear(); set(EMPTY); }
