@@ -36,7 +36,7 @@ export function SignUp() {
     try {
       const { resendAfterSeconds } = await requestCode(toSend, personal);
       // Email goes in router state, never in the URL.
-      navigate('/verify', { state: { email: toSend, resendAfterSeconds, personal } });
+      navigate('/verify', { state: { email: toSend, resendAfterSeconds, personal, agreed: true } });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Couldn’t send the code. Check your connection and try again.');
     } finally {

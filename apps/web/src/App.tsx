@@ -14,6 +14,7 @@ import { EventDetail } from './screens/EventDetail';
 import { EventForm } from './screens/EventForm';
 import { Events } from './screens/Events';
 import { ChannelsComingSoon } from './screens/ChannelsComingSoon';
+import { AgreeTerms } from './screens/AgreeTerms';
 import { Search } from './screens/Search';
 import { Help } from './screens/Help';
 import { Emergency } from './screens/Emergency';
@@ -64,6 +65,7 @@ function RequireAuth() {
     rememberReturnTo(pathname + search); // e.g. a shared post link: go there after sign-in
     return <Navigate to="/welcome" replace />;
   }
+  if (!me.termsAcceptedAt) return <AgreeTerms />;
   if (!me.profileComplete && pathname !== '/onboarding') return <Navigate to="/onboarding" replace />;
   return <Outlet />;
 }

@@ -220,6 +220,14 @@ export async function meRoutes(app: FastifyInstance, { config, db }: { config: C
     return reply.code(202).send({ received: true });
   });
 
+  // ---- POST /api/me/accept-terms   "I agree to the Terms and Privacy policy": kept once, the first time
+  app.post('/api/me/accept-terms', async (req, reply) => {
+    await db.query('update users set terms_accepted_at = coalesce(terms_accepted_at, clock_timestamp()) where id = $1', [req.auth!.userId]);
+    const me = await loadMe(db, req.auth!.userId);
+    if (!me) return fail(reply, 401, 'not_signed_in', 'Please sign in.');
+    return meBody(me);
+  });
+
   // ---- POST /api/me/year-check   "Yes, I'm in Year N now": clears the question after moving up a year
   app.post('/api/me/year-check', async (req, reply) => {
     await db.query('update users set year_check_from = null where id = $1', [req.auth!.userId]);

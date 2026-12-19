@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { requestCode, verifyCode, ApiError } from '../lib/api';
+import { acceptTerms, requestCode, verifyCode, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { setLastEmail } from '../lib/last-email';
 import { takeReturnTo } from '../lib/return-to';
@@ -13,7 +13,7 @@ export function VerifyCode() {
   const location = useLocation();
   const navigate = useNavigate();
   const { signIn } = useAuth();
-  const state = location.state as { email?: string; resendAfterSeconds?: number; personal?: boolean } | null;
+  const state = location.state as { email?: string; resendAfterSeconds?: number; personal?: boolean; agreed?: boolean } | null;
   const email = state?.email;
 
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''));
@@ -38,6 +38,8 @@ export function VerifyCode() {
     try {
       await verifyCode(email!, code);
       setLastEmail(email!);
+      // They ticked "I agree" on the sign-in screen: keep it, so they aren't asked again.
+      if (state?.agreed) await acceptTerms().catch(() => undefined);
       const me = await signIn();
       navigate(me && !me.profileComplete ? '/onboarding' : (takeReturnTo() ?? '/'), { replace: true });
     } catch (err) {
