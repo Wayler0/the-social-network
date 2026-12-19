@@ -61,7 +61,6 @@ export function Ask() {
         <span style={{ width: 44 }} />
       </header>
       <div className="screen ask-top">
-        <p className="muted">Hostels, offices, lecturers, where things are: ask anything. Seniors and alumni answer, and answers stay here for the next person.</p>
         <label htmlFor="ask-search" className="visually-hidden">Search questions and answers</label>
         <input id="ask-search" className="input" type="search" placeholder="Search, e.g. “register units”" value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="button" className="btn" onClick={() => setAsking(true)}>Ask a question</button>

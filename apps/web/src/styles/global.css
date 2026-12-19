@@ -266,7 +266,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* ---------- Discover, groups, Ask a Senior (issues #6, #12) ---------- */
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 16px; }
-.tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: var(--radius-m); background: var(--surface-2); border: 1.5px solid var(--line); text-decoration: none; color: var(--text); min-height: 120px; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: var(--radius-m); background: var(--surface-2); border: 1.5px solid var(--line); text-decoration: none; color: var(--text); }
 .tile .muted { font-size: 13px; }
 .tile.disabled { opacity: 0.55; }
 .tile-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }

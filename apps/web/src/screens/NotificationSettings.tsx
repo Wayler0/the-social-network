@@ -6,14 +6,14 @@ import {
   type PushKind, type PushSettings, type PushState,
 } from '../lib/notifications';
 
-const LABELS: Record<PushKind, [string, string]> = {
-  comments: ['Comments', 'On your posts'],
-  answers: ['Answers', 'To your Ask a Senior questions'],
-  follows: ['New followers', 'When someone follows you'],
-  groups: ['Groups', 'Join requests for groups you run, and when you’re let in'],
-  events: ['Events', 'When an event you’re going to is cancelled'],
-  urgent: ['Urgent campus news', 'Urgent announcements from official offices'],
-  stories: ['New stories', 'From people you follow and official accounts'],
+const LABELS: Record<PushKind, string> = {
+  comments: 'Comments on your posts',
+  answers: 'Answers to your questions',
+  follows: 'New followers',
+  groups: 'Group join requests',
+  events: 'Cancelled events',
+  urgent: 'Urgent campus news',
+  stories: 'New stories',
 };
 
 const DEVICE_TEXT: Record<Exclude<PushState, 'on' | 'off'>, string> = {
@@ -61,18 +61,16 @@ export function NotificationSettings() {
         {device === null && <p className="muted" role="status">Checking…</p>}
         {(device === 'on' || device === 'off') && (
           <label className="switch-row">
-            <span className="list-main"><strong>Push notifications</strong>
-              <span className="muted small">{device === 'on' ? 'On for this browser.' : 'Off for this browser.'} Lock screens show no names or messages.</span></span>
+            <span className="list-main"><strong>Push notifications</strong></span>
             <input type="checkbox" role="switch" className="switch" checked={device === 'on'} disabled={busy} onChange={toggleDevice} />
           </label>
         )}
         {device && device !== 'on' && device !== 'off' && <p className="notice">{DEVICE_TEXT[device]}</p>}
 
         <h2 className="list-label" style={{ padding: '16px 0 0' }}>Send pushes for</h2>
-        <p className="muted small" style={{ margin: 0 }}>Applies to all your devices. Everything still shows in the Notifications tab.</p>
         {settings && PUSH_KINDS.map((k) => (
           <label key={k} className="switch-row">
-            <span className="list-main"><strong>{LABELS[k][0]}</strong><span className="muted small">{LABELS[k][1]}</span></span>
+            <span className="list-main"><strong>{LABELS[k]}</strong></span>
             <input type="checkbox" role="switch" className="switch" checked={settings[k]} onChange={() => toggle(k)} />
           </label>
         ))}

@@ -49,7 +49,6 @@ export function PersonalEmail() {
         <span style={{ width: 44 }} />
       </header>
       <div className="screen settings">
-        <p className="muted">The university closes your student email soon after you graduate. Link a personal email now (Gmail, Yahoo…) and you can keep signing in with it, as an alumnus.</p>
         <p className="hint">Only you see it. It’s used for signing in, nothing else.</p>
 
         {linked && (

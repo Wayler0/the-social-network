@@ -5,12 +5,12 @@ import { follow } from '../lib/feed';
 import { getSuggestions, type SuggestedPerson } from '../lib/suggestions';
 import { Icon, type IconName } from '../components/Icon';
 
-const tiles: { to: string | null; title: string; text: string; icon: IconName; tone: string }[] = [
-  { to: '/groups', title: 'Groups & clubs', text: 'Your class, clubs and interests', icon: 'people', tone: 'violet' },
-  { to: '/ask', title: 'Ask a Senior', text: 'Questions about campus life, answered', icon: 'question', tone: 'mint' },
-  { to: '/today', title: 'Today board', text: 'Official news from offices', icon: 'megaphone', tone: 'sunshine' },
-  { to: '/events', title: 'Events', text: 'What’s on, and who’s going', icon: 'calendar', tone: 'coral' },
-  { to: '/emergency', title: 'Emergency', text: 'Numbers to call, alert campus safety', icon: 'alert', tone: 'coral' },
+const tiles: { to: string | null; title: string; icon: IconName; tone: string }[] = [
+  { to: '/groups', title: 'Groups & clubs', icon: 'people', tone: 'violet' },
+  { to: '/ask', title: 'Ask a Senior', icon: 'question', tone: 'mint' },
+  { to: '/today', title: 'Today board', icon: 'megaphone', tone: 'sunshine' },
+  { to: '/events', title: 'Events', icon: 'calendar', tone: 'coral' },
+  { to: '/emergency', title: 'Emergency', icon: 'alert', tone: 'coral' },
 ];
 
 /** Discover: the way into groups, Ask a Senior, the Today board and events (CLAUDE.md section 14). */
@@ -25,7 +25,6 @@ export function Discover() {
           const inner = (<>
             <span className={`tile-icon ${t.tone}`}><Icon name={t.icon} /></span>
             <strong>{t.title}</strong>
-            <span className="muted">{t.text}</span>
           </>);
           return t.to
             ? <Link key={t.title} to={t.to} className="tile">{inner}</Link>
