@@ -198,7 +198,7 @@ Each campus has an academic year start (`campuses.academic_year_start_month/day`
 `yearCheck` is `null` when there is nothing to ask. Alumni and staff are never moved. Code: `apps/api/src/me/year.ts`; SQL function `academic_year(campus, at)`.
 
 ### `GET /api/users/:id` ✅ — someone's public profile
-`{ id, name, photoUrl, memberType, course, yearOfStudy, graduationYear, interests, badges, isFollowing, followsYou, followerCount, followingCount }` — **no** email or member number. `404` if blocked either way, deleted, or on another campus. Follows: section 12 (v0.2).
+`{ id, name, photoUrl, memberType, course, yearOfStudy, graduationYear, interests, badges, isFollowing, followsYou, followerCount, followingCount, likeCount }` — `likeCount` is the total reactions on their own posts (not office posts) that are still up. **No** email or member number. `404` if blocked either way, deleted, or on another campus. Follows: section 12 (v0.2).
 
 ### `GET /api/me/export` ✅ — download my data (Data Protection Act)
 A JSON file (`Content-Disposition: attachment`) of everything held about the member: profile (with email and member number), account dates and suspension, roles and offices (history too), groups, posts, comments, questions and answers (also deleted or hidden ones, which we still keep), likes, helpful votes, announcements they posted, people they blocked, reports and disputes they made, sessions, and uploaded images. **Not** included: reports about them (protects reporters) and who blocked them. Works while suspended; 5 a day (`429`). Code: `apps/api/src/me/export.ts` — add any new table that holds personal data there.
@@ -206,7 +206,7 @@ A JSON file (`Content-Disposition: attachment`) of everything held about the mem
 ### `DELETE /api/me` ✅ — delete account
 `{ "confirm": "DELETE" }` → `204`, cookie cleared. Works for suspended members too.
 - **Removed:** email, name, photo, course, years, member number, under-18 answer, interests; every image they uploaded (profile and post photos, files included); sessions (signed out everywhere), sign-in codes, likes, helpful votes, blocks, group memberships. Roles and office memberships are ended (rows kept as history).
-- **Kept, shown as "Deleted member":** posts, comments, questions, answers; reports and the admin log (moderation needs them).
+- **Kept, shown as "Deleted member":** posts (a photo post with no caption is deleted, since its photo goes), comments, questions, answers; reports and the admin log (moderation needs them).
 - The email and member number are free again; signing up with that email makes a new account.
 
 ---
@@ -216,9 +216,9 @@ A JSON file (`Content-Disposition: attachment`) of everything held about the mem
 | Method & path | Body / query | Response |
 |---|---|---|
 | `GET /api/feed` | `?limit&cursor` | page of **Post** — campus-wide posts plus announcements of clubs you follow or belong to (v0.2), newest first |
-| `POST /api/posts` | `{ body, imageId?, groupId?, officeId?, announcement?, eventId? }` (`eventId` shares an event as the post: caption optional; only events everyone on the campus may see — campus-wide, an office's, or a public non-student-only club's — else `404`; migration 025) (body 1–2000 chars after trimming; image from §6; `officeId` posts as an office you currently belong to; `announcement: true` only in a club, by its admins — `400` outside clubs, `403` for non-admins) | `201` Post |
+| `POST /api/posts` | `{ body, imageId?, groupId?, officeId?, announcement?, eventId? }` (`eventId` shares an event as the post: caption optional; only events everyone on the campus may see — campus-wide, an office's, or a public non-student-only club's — else `404`; migration 025) (body 1–2000 chars after trimming, or empty with a photo (migration 031); image from §6; `officeId` posts as an office you currently belong to; `announcement: true` only in a club, by its admins — `400` outside clubs, `403` for non-admins) | `201` Post |
 | `GET /api/posts/:id` | | Post |
-| `PATCH /api/posts/:id` | author; `{ body }` (text only, ≤ 2000; empty only for event posts); not hidden or deleted posts; 30 edits/hour | `200 Post` with `editedAt` (unchanged text: no edit) |
+| `PATCH /api/posts/:id` | author; `{ body }` (text only, ≤ 2000; empty only for photo, event and repost posts); not hidden or deleted posts; 30 edits/hour | `200 Post` with `editedAt` (unchanged text: no edit) |
 | `DELETE /api/posts/:id` | author or admin; earlier versions are deleted too unless a report is open | `204` |
 | `GET /api/posts/:id/comments` | `?limit&cursor` (oldest first) | page of Comment |
 | `POST /api/posts/:id/comments` | `{ body }` (1–1000 chars) | `201` Comment |
@@ -306,7 +306,7 @@ Protected routes get the member from `requireUser(req)` (`apps/api/src/guard.ts`
 | `POST /api/reports` | `{ targetType: "post"\|"comment"\|"user"\|"group"\|"question"\|"answer", targetId, reason: "spam"\|"harassment"\|"hate"\|"nudity"\|"violence"\|"self_harm"\|"false_info"\|"other", details? }` | `202` |
 | `PUT /api/users/:id/block` | | `204` |
 | `DELETE /api/users/:id/block` | | `204` |
-| `GET /api/me/blocks` | | `{ items: [{ id, name }] }` |
+| `GET /api/me/blocks` | | `{ items: [{ id, name, photoUrl }] }` |
 
 3 open reports from different members on the same item **auto-hide** it until an admin reviews it (posts, comments, questions, answers; `hidden_by` stays null to mark it as hidden by reports). People and groups are never auto-hidden.
 

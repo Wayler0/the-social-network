@@ -407,7 +407,7 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     expect(res.json()).toEqual({
       id: them.id, name: 'Wanjiru M.', photoUrl: null, memberType: 'fresher', course: 'Bachelor of Science (Computer Science)',
       yearOfStudy: 1, graduationYear: null, interests: [], badges: ['Student Leader'],
-      isFollowing: false, followsYou: false, followerCount: 0, followingCount: 0,
+      isFollowing: false, followsYou: false, followerCount: 0, followingCount: 0, likeCount: 0,
     });
     expect(res.body).not.toContain('@');
     expect(res.body).not.toContain('09919');
@@ -445,6 +445,8 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     const postImage = await uploadedImage(m.id);
     const post = (await client.query<{ id: string }>(
       `insert into posts (campus_id, author_user_id, body, image_id) values ($1, $2, 'my last post', $3) returning id`, [campusId, m.id, postImage])).rows[0]!.id;
+    const captionless = (await client.query<{ id: string }>(
+      `insert into posts (campus_id, author_user_id, body, image_id) values ($1, $2, '', $3) returning id`, [campusId, m.id, await uploadedImage(m.id)])).rows[0]!.id;
     const friend = await member('friend');
     await client.query('insert into likes (user_id, post_id) values ($1, $2)', [m.id, post]);
     await client.query('insert into blocks (blocker_id, blocked_id) values ($1, $2)', [friend.id, m.id]);
@@ -464,6 +466,8 @@ describe.skipIf(!url)('GET and PATCH /api/me (real database)', () => {
     expect(u.interests).toEqual([]);
     expect((await client.query('select 1 from images where user_id = $1', [m.id])).rows).toHaveLength(0);
     expect((await client.query('select body, image_id from posts where id = $1', [post])).rows[0]).toEqual({ body: 'my last post', image_id: null });
+    // A photo post with no caption has nothing left without its photo, so it is deleted.
+    expect((await client.query('select image_id, deleted_at is not null as gone from posts where id = $1', [captionless])).rows[0]).toEqual({ image_id: null, gone: true });
     expect((await client.query('select 1 from likes where user_id = $1', [m.id])).rows).toHaveLength(0);
     expect((await client.query('select 1 from blocks where blocked_id = $1', [m.id])).rows).toHaveLength(0);
     expect((await client.query('select 1 from roles where user_id = $1 and ends_at > clock_timestamp()', [m.id])).rows).toHaveLength(0);
