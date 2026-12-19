@@ -245,7 +245,7 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
       )}
       {repostNote && <p className="hint post-error" role="status">{repostNote}</p>}
       {reposting && (
-        <Sheet title="Share post" onClose={() => setReposting(false)}>
+        <Sheet title="Share post" onClose={() => setReposting(false)} menu>
           <div className="sheet-actions">
             {canRepost && (post.repostedByMe
               ? <button type="button" className="sheet-row danger" onClick={() => void undo()}>Undo repost</button>
@@ -254,7 +254,6 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
                   <button type="button" className="sheet-row" onClick={() => { setReposting(false); navigate(`/create?repost=${repostTarget}`); }}>Repost with your comment</button>
                 </>)}
             <button type="button" className="sheet-row" onClick={() => { setReposting(false); void share(); }}>Share link</button>
-            <p className="sheet-text muted">Only members can open the link.</p>
             <button type="button" className="sheet-row muted" onClick={() => setReposting(false)}>Cancel</button>
           </div>
         </Sheet>

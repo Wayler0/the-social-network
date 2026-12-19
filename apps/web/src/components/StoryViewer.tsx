@@ -180,7 +180,7 @@ export function StoryViewer({ groups, start, onSeen, onDeleted, onClose }: {
 
       {note && <p className="story-note" role="status">{note}</p>}
       {sheet === 'share' && (
-        <Sheet title="Share story" onClose={() => setSheet('none')}>
+        <Sheet title="Share story" onClose={() => setSheet('none')} menu>
           {story.audience !== 'close_friends' && story.allowReshare && (
             <button type="button" className="sheet-row" onClick={async () => {
               try { await reshareStory(story.id); setNote('Added to your story'); } catch (err) {
@@ -195,13 +195,12 @@ export function StoryViewer({ groups, start, onSeen, onDeleted, onClose }: {
             setSheet('none');
             if (r === 'copied') { setNote('Link copied. Only members who can see this story can open it.'); window.setTimeout(() => setNote(null), 2500); }
           }}>Share link</button>
-          <p className="sheet-text muted">Only members who can already see this story will see it.</p>
           <button type="button" className="sheet-row muted" onClick={() => setSheet('none')}>Cancel</button>
         </Sheet>
       )}
 
       {sheet === 'menu' && (
-        <Sheet title="Story options" onClose={() => setSheet('none')}>
+        <Sheet title="Story options" onClose={() => setSheet('none')} menu>
           {group.isMine
             ? <button type="button" className="sheet-row danger" onClick={() => setSheet('delete')}>Delete story</button>
             : <button type="button" className="sheet-row" onClick={() => setSheet('report')}>Report story</button>}

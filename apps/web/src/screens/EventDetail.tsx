@@ -150,7 +150,7 @@ export function EventDetail() {
       )}
 
       {open === 'menu' && (e.canManage ? (
-        <Sheet title="Event options" onClose={() => setOpen(null)}>
+        <Sheet title="Event options" onClose={() => setOpen(null)} menu>
           <div className="sheet-actions">
             {!over && <Link to={`/events/${e.id}/edit`} className="sheet-row btn-link">Edit event</Link>}
             {!over && (e.cancelled

@@ -132,7 +132,7 @@ export function ProfilePhotoButton() {
       </button>
       {input((ok) => { if (ok) setOpen(false); })}
       {open && (
-        <Sheet title="Profile photo" onClose={() => setOpen(false)}>
+        <Sheet title="Profile photo" onClose={() => setOpen(false)} menu>
           <button type="button" className="sheet-row" onClick={choose} disabled={busy}>
             {busy ? 'Saving…' : me.photoUrl ? 'Choose a new photo' : 'Choose a photo'}
           </button>

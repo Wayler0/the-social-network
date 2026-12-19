@@ -39,7 +39,7 @@ export function ContentMenu({ kind, targetId, author, isOwn, canDelete, onDelete
 
   if (step === 'menu') {
     return (
-      <Sheet title={`${kind[0]!.toUpperCase()}${kind.slice(1)} options`} onClose={onClose}>
+      <Sheet title={`${kind[0]!.toUpperCase()}${kind.slice(1)} options`} onClose={onClose} menu>
         <div className="sheet-actions">
           {!isOwn && <button type="button" className="sheet-row" onClick={() => setStep('report')}>Report {kind}</button>}
           {canBlock && <button type="button" className="sheet-row" onClick={() => setStep('block')}>Block {author.name}</button>}
