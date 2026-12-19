@@ -10,7 +10,7 @@ const LABELS: Record<PushKind, string> = {
   comments: 'Comments on your posts',
   answers: 'Answers to your questions',
   follows: 'New followers',
-  groups: 'Group join requests',
+  groups: 'Group requests and approvals',
   events: 'Cancelled events',
   urgent: 'Urgent campus news',
   stories: 'New stories',
