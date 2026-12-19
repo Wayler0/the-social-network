@@ -111,7 +111,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
       <div className="field">
         <label htmlFor="name">Your name</label>
         <input id="name" className="input" autoComplete="name" value={p.name} maxLength={80} placeholder="Your name"
-          onChange={(e) => set('name', e.target.value)} aria-invalid={errors.name ? 'true' : 'false'} aria-describedby="name-msg" />
+          onChange={(e) => set('name', e.target.value)} aria-invalid={errors.name ? 'true' : 'false'} aria-describedby={errors.name ? 'name-msg' : undefined} />
         {errors.name && <span id="name-msg" className="error">{errors.name}</span>}
       </div>
 
@@ -135,7 +135,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
           <label htmlFor="course">Course</label>
           {p.course && !picking ? (
             <button type="button" id="course" className="input course-picked" onClick={() => { setPicking(true); setCourseQuery(''); }}
-              aria-describedby="course-msg">
+              aria-describedby={errors.course ? 'course-msg' : undefined}>
               <span>{p.course}</span><span className="linkish">Change</span>
             </button>
           ) : (
@@ -146,7 +146,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
                   setCourseQuery(e.target.value); setPicking(true);
                   if (programmes?.length === 0) set('course', e.target.value);   // no list for this campus: type it
                 }}
-                aria-invalid={errors.course ? 'true' : 'false'} aria-describedby="course-msg" aria-controls="course-list" />
+                aria-invalid={errors.course ? 'true' : 'false'} aria-describedby={errors.course ? 'course-msg' : undefined} aria-controls="course-list" />
               {programmes === null && <span className="muted small" role="status">Loading courses…</span>}
               {programmes && programmes.length > 0 && (
                 <ul id="course-list" className="course-suggest course-list" role="listbox" aria-label="Courses">
@@ -200,7 +200,7 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
         <input id="number" className="input" autoCapitalize="characters" spellCheck={false} maxLength={40}
           placeholder={staff ? 'Your staff number' : regFormat?.example ? `e.g. ${regFormat.example}` : 'As on your student ID'}
           value={p.memberNumber} onChange={(e) => set('memberNumber', e.target.value)}
-          aria-invalid={errors.memberNumber ? 'true' : 'false'} aria-describedby="number-msg" />
+          aria-invalid={errors.memberNumber ? 'true' : 'false'} aria-describedby={errors.memberNumber ? 'number-msg' : undefined} />
         {errors.memberNumber && <span id="number-msg" className="error">{errors.memberNumber}</span>}
         {taken && (disputeSent
           ? <span className="notice">Thanks. An admin will look into it and contact you.</span>
