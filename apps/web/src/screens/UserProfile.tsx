@@ -88,7 +88,7 @@ export function UserProfile() {
       </div>
       {followError && <p className="error post-error" role="alert">{followError}</p>}
       <h2 className="section-label">Posts</h2>
-      <PostList key={id} load={loadPosts} empty={<p>No posts yet.</p>} />
+      <PostList key={id} load={loadPosts} layout="grid" empty={<p>No posts yet.</p>} />
       {menu && (
         <ContentMenu kind="profile" targetId={user.id} author={{ id: user.id, name: user.name ?? '', photoUrl: user.photoUrl, badges: user.badges }}
           isOwn={false} canDelete={false} onDelete={async () => undefined}
