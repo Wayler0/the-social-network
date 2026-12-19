@@ -117,10 +117,10 @@ export function GroupNew() {
       </header>
       <div className="screen form-stack">
         <label className="field"><span>Name</span>
-          <input className="input" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Hostel B Football" />
+          <input className="input" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Hostel B Football" />
         </label>
-        <label className="field"><span>What’s it for? (optional)</span>
-          <textarea className="input textarea" rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <label className="field"><span>About (optional)</span>
+          <textarea className="input textarea" rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What the group is for" />
         </label>
         <fieldset className="choice-group">
           <legend>Who can join</legend>
@@ -129,7 +129,7 @@ export function GroupNew() {
               <label key={v} className={`choice${visibility === v ? ' selected' : ''}`}>
                 <input type="radio" name="visibility" checked={visibility === v} onChange={() => setVisibility(v)} />
                 <strong>{v === 'public' ? 'Anyone' : 'By request'}</strong>
-                <span>{v === 'public' ? 'Any member can join and see posts' : 'Admins approve; others see only the name'}</span>
+                <span>{v === 'public' ? 'Open to all' : 'You approve who joins'}</span>
               </label>
             ))}
           </div>
@@ -137,10 +137,10 @@ export function GroupNew() {
         {canStudentOnly && (
           <label className="check">
             <input type="checkbox" checked={studentOnly} onChange={(e) => setStudentOnly(e.target.checked)} />
-            <span><strong>Students only</strong> — staff can’t see or join it.</span>
+            <span><strong>Students only</strong> (hidden from staff)</span>
           </label>
         )}
-        <p className="hint">You’ll be the group’s admin. Admins moderate the group and can remove posts and members.</p>
+        <p className="hint">You’ll be the group’s admin.</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn" disabled={!ok || busy}>{busy ? 'Creating…' : 'Create group'}</button>
       </div>
