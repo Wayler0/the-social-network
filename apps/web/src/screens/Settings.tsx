@@ -102,7 +102,7 @@ export function AccountSettings() {
 
         <div className="danger-zone">
           <h2>Delete account</h2>
-          <p className="muted">Deletes your profile and logs you out everywhere. Your posts stay, shown as “Deleted member”. This can’t be undone.</p>
+          <p className="muted">Deletes your profile, photos and personal details, and logs you out everywhere. The text of your posts stays, shown as “Deleted member”. This can’t be undone.</p>
           {!confirming ? (
             <button className="btn danger" onClick={() => setConfirming(true)}>Delete my account</button>
           ) : (
