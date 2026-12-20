@@ -14,6 +14,7 @@ import { setFollowingAuthor } from '../lib/feed-store';
 import { sharePost } from '../lib/share';
 import { RichText } from './RichText';
 import { dateTile, whenText } from '../lib/events';
+import { isVerified, pillBadges, VerifiedTick } from './VerifiedTick';
 
 /**
  * One post: author (or office), text, photo, like and comment counts, and the "…" menu.
@@ -128,8 +129,8 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
   // Personal posts link to the author's profile (office pages come later).
   const profileHref = !post.office && post.author.id ? `/u/${post.author.id}` : null;
   const who = post.office
-    ? <><strong>{post.office.name}</strong>{post.office.verified && <span className="badge-pill strong">Official</span>}</>
-    : <strong>{post.author.name}</strong>;
+    ? <><strong>{post.office.name}</strong>{post.office.verified && <VerifiedTick />}</>
+    : <><strong>{post.author.name}</strong>{isVerified(post.author.badges) && <VerifiedTick />}</>;
 
   return (
     <article className="post" aria-label={`Post by ${post.office?.name ?? post.author.name}`}>
@@ -149,8 +150,8 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
           <div className="post-meta">
             {post.office && <span>by {post.author.name} · </span>}
             {/* A member's badges sit on this line, so the name and Follow keep to one line (team, 20 Dec 2026). */}
-            {!post.office && post.author.badges.length > 0 && (
-              <>{post.author.badges.map((b) => <span key={b} className="badge-pill post-badge">{b}</span>)}<span aria-hidden="true">· </span></>
+            {!post.office && pillBadges(post.author.badges).length > 0 && (
+              <>{pillBadges(post.author.badges).map((b) => <span key={b} className="badge-pill post-badge">{b}</span>)}<span aria-hidden="true">· </span></>
             )}
             {post.announcement && <span className="pill announce-pill">Announcement</span>}
             {post.group && <span>{post.announcement ? 'from' : 'in'} <Link to={`/groups/${post.group.id}`} className="post-group-link">{post.group.name}</Link> · </span>}

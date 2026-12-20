@@ -11,6 +11,7 @@ import {
   type Answer, type Question,
 } from '../lib/community';
 import { plural, timeAgo } from '../lib/feed';
+import { isVerified, pillBadges, VerifiedTick } from '../components/VerifiedTick';
 
 const BODY_MAX = 5000;
 
@@ -20,7 +21,8 @@ function Who({ author, nameHidden, byAsker }: { author: Question['author']; name
   return (
     <span className="post-name">
       <strong>{a.name}</strong>
-      {a.badges.map((b) => <span key={b} className="badge-pill">{b}</span>)}
+      {isVerified(a.badges) && <VerifiedTick />}
+      {pillBadges(a.badges).map((b) => <span key={b} className="badge-pill">{b}</span>)}
       {byAsker && <span className="badge-pill">Asker</span>}
       {author && nameHidden && <span className="hint">(name hidden from students)</span>}
     </span>

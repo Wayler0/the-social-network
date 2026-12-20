@@ -8,6 +8,7 @@ import { Avatar } from './Avatar';
 import { ContentMenu } from './ContentMenu';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
+import { isVerified, VerifiedTick } from './VerifiedTick';
 
 const STORY_MS = 5000;
 const HOLD_MS = 200;
@@ -132,7 +133,7 @@ export function StoryViewer({ groups, start, onSeen, onDeleted, onClose }: {
         <Avatar name={a.name} photoUrl={a.photoUrl} size={36} />
         <div className="story-who">
           <strong>{group.isMine ? 'Your story' : a.name}</strong>
-          {a.type === 'office' && <span className="badge-pill strong">Official</span>}
+          {(a.type === 'office' || isVerified(a.badges)) && <VerifiedTick />}
           <span className="story-time">{timeAgo(story.createdAt)}{story.audience === 'close_friends' ? ' · Close friends' : ''}</span>
           {story.resharedFrom && <span className="story-credit">Shared from {story.resharedFrom.name}</span>}
         </div>

@@ -690,3 +690,6 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 /* Post page: the comment box sits at the bottom of the screen, even when the post is short. */
 .post-page { display: flex; flex-direction: column; min-height: 100dvh; }
 .post-page .comment-footer { margin-top: auto; position: sticky; bottom: 0; background: var(--surface); }
+
+/* Verified tick after a name (PK's list, 20 Dec 2026). */
+.verified-tick { display: inline-flex; vertical-align: -2px; margin-left: 4px; color: var(--accent); flex: none; }

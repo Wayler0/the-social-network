@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { memberTypeLabel, type MemberTypeFull } from '../lib/profile';
 import { initials } from './Avatar';
+import { isVerified, pillBadges, VerifiedTick } from './VerifiedTick';
 
 export type ProfileFacts = {
   name: string | null;
@@ -38,11 +39,11 @@ export function ProfileHeader({ p, campusName, counts, listLinks = false, extra,
         ? <img className="avatar-lg" src={p.photoUrl} alt="" />
         : <div className="avatar-lg" aria-hidden="true">{initials(p.name)}</div>)}
       <div className="profile-id">
-        <h2>{p.name}</h2>
+        <h2>{p.name}{isVerified(p.badges) && <VerifiedTick />}</h2>
         <div className="badges">
           {p.memberType && <span className="badge-pill">{memberTypeLabel[p.memberType]}</span>}
           {/* A badge that only repeats the member type (Staff and Staff) is left out. */}
-          {p.badges.filter((b) => !p.memberType || b.toLowerCase() !== memberTypeLabel[p.memberType].toLowerCase())
+          {pillBadges(p.badges).filter((b) => !p.memberType || b.toLowerCase() !== memberTypeLabel[p.memberType].toLowerCase())
             .map((b) => <span key={b} className="badge-pill strong">{b}</span>)}
           {extra}
         </div>

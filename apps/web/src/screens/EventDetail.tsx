@@ -14,6 +14,7 @@ import {
 } from '../lib/events';
 import { createPost, plural } from '../lib/feed';
 import { addPostToTop } from '../lib/feed-store';
+import { VerifiedTick } from '../components/VerifiedTick';
 
 type Open = null | 'menu' | 'cancel' | 'delete' | 'share' | Rsvp;
 
@@ -92,7 +93,7 @@ export function EventDetail() {
           {e.location && <div><dt><Icon name="pin" size={20} /><span className="visually-hidden">Where</span></dt><dd>{e.location}</dd></div>}
           <div><dt><Icon name="people" size={20} /><span className="visually-hidden">Host</span></dt>
             <dd>Hosted by {e.group ? <Link to={`/groups/${e.group.id}`} className="text-link">{e.group.name}</Link> : hostName(e)}
-              {e.office?.verified && <span className="badge-pill strong" style={{ marginLeft: 6 }}>Official</span>}
+              {e.office?.verified && <VerifiedTick />}
               {(e.office || e.group) && <span className="post-meta"> · by {e.createdBy.name}</span>}
             </dd></div>
         </dl>
