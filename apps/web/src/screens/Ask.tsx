@@ -80,7 +80,7 @@ export function Ask() {
               <span className="list-main">
                 <span className="question-body">{q.body}</span>
                 <span className="post-meta">
-                  {(q.author ?? HIDDEN_AUTHOR).name} · {timeAgo(q.createdAt)} · {q.answerCount === 0 ? 'No answers yet' : plural(q.answerCount, 'answer')}
+                  {(q.author ?? HIDDEN_AUTHOR).name} · {timeAgo(q.createdAt)}{q.answerCount > 0 && ` · ${plural(q.answerCount, 'answer')}`}
                 </span>
               </span>
             </Link>
@@ -106,13 +106,13 @@ function AskForm({ onClose, onAsked }: { onClose: () => void; onAsked: (q: Quest
         setError(err instanceof ApiError ? err.message : 'Your question didn’t send. Try again.'); setBusy(false);
       }
     }}>
-      <label className="field"><span>Your question</span>
+      <label className="field"><span className="visually-hidden">Your question</span>
         <textarea className="input textarea" rows={3} maxLength={BODY_MAX} autoFocus value={body} onChange={(e) => setBody(e.target.value)}
           placeholder="e.g. Where do I collect my student ID?" />
       </label>
       <label className="check">
         <input type="checkbox" checked={hideName} onChange={(e) => setHideName(e.target.checked)} />
-        <span><strong>Hide my name from other students</strong> — moderators can still see who asked.</span>
+        <span>Hide my name (moderators can still see it)</span>
       </label>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row-actions">
