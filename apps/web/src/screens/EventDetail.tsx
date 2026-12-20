@@ -97,7 +97,7 @@ export function EventDetail() {
             </dd></div>
         </dl>
 
-        <div className="event-counts">
+        {(e.goingCount > 0 || e.interestedCount > 0) && <div className="event-counts">
           <button type="button" className="linkish" disabled={e.goingCount === 0} onClick={() => setOpen('going')}>
             {plural(e.goingCount, 'person', 'people')} going
           </button>
@@ -105,7 +105,7 @@ export function EventDetail() {
           <button type="button" className="linkish" disabled={e.interestedCount === 0} onClick={() => setOpen('interested')}>
             {e.interestedCount} interested
           </button>
-        </div>
+        </div>}
 
         {!closed && (
           <div className="rsvp" role="group" aria-label="Will you go?">
@@ -129,7 +129,7 @@ export function EventDetail() {
         {error && <p className="error" role="alert">{error}</p>}
       </section>
 
-      {e.description && <div className="event-desc"><h3>About</h3><p><RichText text={e.description} /></p></div>}
+      {e.description && <div className="event-desc"><p><RichText text={e.description} /></p></div>}
 
       {open === 'share' && (
         <Sheet title="Share to feed" onClose={() => setOpen(null)}>

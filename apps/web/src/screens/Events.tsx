@@ -50,9 +50,9 @@ export function Events() {
       {state === 'ready' && items.length === 0 && (
         <section className="empty">
           <h1>{tab === 'mine' ? 'No plans yet' : tab === 'past' ? 'No past events' : 'Nothing coming up'}</h1>
-          <p>{tab === 'mine'
+          {tab !== 'upcoming' && <p>{tab === 'mine'
             ? 'Tap Going or Interested on an event and it shows up here.'
-            : tab === 'past' ? 'Events that have ended show up here.' : 'Got something happening? Let campus know.'}</p>
+            : 'Events that have ended show up here.'}</p>}
           {tab === 'upcoming' && <Link to="/events/new" className="btn btn-link" style={{ maxWidth: 200 }}>Create an event</Link>}
         </section>
       )}
