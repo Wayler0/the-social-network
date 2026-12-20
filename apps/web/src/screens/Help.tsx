@@ -22,7 +22,7 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   { q: 'Can I ask a question without my name showing?',
     a: <>Yes, in <Link to="/ask">Ask a Senior</Link> tick “Hide my name”. Other students won’t see who asked. Moderators still can, to keep it safe.</> },
   { q: 'Someone is bothering me. What can I do?',
-    a: <>Tap <strong>···</strong> on their post, comment, story or profile to <strong>Report</strong> or <strong>Block</strong> them. Blocked people can’t see your posts or find you in search. Moderators review every report. If someone is in danger right now, call campus security or 999.</> },
+    a: <>Tap <strong>···</strong> on their post, story or profile, or press and hold their comment, to <strong>Report</strong> or <strong>Block</strong> them. Blocked people can’t see your posts or find you in search. Moderators review every report. If someone is in danger right now, call campus security or 999.</> },
   { q: 'How do I find people and groups?',
     a: <>Tap the search icon at the top of Home. Search finds names, groups, posts and questions, never emails or registration numbers.</> },
   { q: 'Where are messages?',

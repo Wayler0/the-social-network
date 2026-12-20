@@ -29,6 +29,11 @@ button { cursor: pointer; }
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+/* Hidden until reached with the keyboard (comment options: press and hold is the touch way in). */
+.focus-only:not(:focus-visible) {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 
 /* ---------- App shell ---------- */
 .shell { min-height: 100dvh; max-width: var(--max-w); margin: 0 auto; display: flex; flex-direction: column; background: var(--surface); }
@@ -204,7 +209,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 .comments { padding: 8px 0 12px; }
 .comments-empty { padding: 16px; margin: 0; font-size: 14px; }
-.comment { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px 8px 16px; }
+.comment { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 8px 16px; -webkit-touch-callout: none; }
+@media (hover: none) { .comment { -webkit-user-select: none; user-select: none; } }
 .comment-main { flex: 1; min-width: 0; }
 .comment-text { margin: 0; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .comments-more { margin: 4px 16px; }
