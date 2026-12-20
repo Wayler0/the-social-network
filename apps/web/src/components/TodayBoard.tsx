@@ -59,7 +59,7 @@ export function AnnouncementCard({ a, action }: { a: Announcement; action?: Reac
       <header className="announcement-head">
         <Avatar name={a.office.name} photoUrl={a.office.photoUrl} size={32} />
         <div className="post-who">
-          <div className="post-name"><strong>{a.office.name}</strong>{a.office.verified && <span className="badge-pill strong">Official</span>}</div>
+          <div className="post-name"><strong>{a.office.name}</strong></div>
           <div className="post-meta">
             {a.urgency === 'urgent' && <span className="urgent-label">Urgent · </span>}
             <time dateTime={a.createdAt}>{timeAgo(a.createdAt)}</time>
