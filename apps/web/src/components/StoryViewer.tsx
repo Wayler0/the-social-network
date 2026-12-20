@@ -151,10 +151,13 @@ export function StoryViewer({ groups, start, onSeen, onDeleted, onClose }: {
 
       {group.isMine ? (
         <footer className="story-foot">
-          <button type="button" className="story-seen" onClick={() => setSheet('viewers')}>
-            <Icon name="eye" size={18} /> Seen by {story.viewCount ?? 0}
-            {(story.likeCount ?? 0) > 0 && <><span aria-hidden="true"> · </span><Icon name="heart" size={16} fill="currentColor" /> {story.likeCount}</>}
-          </button>
+          {/* Nothing to open until someone has seen it (team, 20 Dec 2026). */}
+          {(story.viewCount ?? 0) > 0 && (
+            <button type="button" className="story-seen" onClick={() => setSheet('viewers')}>
+              <Icon name="eye" size={18} /> Seen by {story.viewCount}
+              {(story.likeCount ?? 0) > 0 && <><span aria-hidden="true"> · </span><Icon name="heart" size={16} fill="currentColor" /> {story.likeCount}</>}
+            </button>
+          )}
         </footer>
       ) : (
         <footer className="story-foot story-foot-end">
