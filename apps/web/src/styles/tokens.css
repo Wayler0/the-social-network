@@ -34,6 +34,13 @@
   --shadow: rgba(17, 16, 24, 0.25);
   --raised: var(--surface);         /* sheets, pop-ups: a step above the page in dark */
   --raised-row: var(--surface-2);   /* rows inside them */
+  --avatar-bg: var(--sunshine);      /* letter avatars (no photo) */
+  --avatar-text: var(--ink);
+  --create-ring: var(--sunshine);    /* ring on the bottom bar's + button */
+  --tile-violet: var(--violet-soft); /* text posts on profile grids */
+  --tile-mint: var(--mint-soft);
+  --tile-sunshine: var(--sunshine-soft);
+  --tile-coral: var(--coral-soft);
   color-scheme: light;
 
   --font-heading: 'Space Grotesk', Inter, system-ui, sans-serif;
@@ -80,6 +87,14 @@
   --shadow: rgba(0, 0, 0, 0.6);
   --raised: #1a1823;
   --raised-row: #24212f;
+  /* Calmer dark (PK's list, 20 Dec 2026): violet letter avatars, no yellow ring on +, one dark card for text tiles. */
+  --avatar-bg: #2a2246;
+  --avatar-text: #c9bbff;
+  --create-ring: transparent;
+  --tile-violet: #24212f;
+  --tile-mint: #24212f;
+  --tile-sunshine: #24212f;
+  --tile-coral: #24212f;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -106,6 +121,14 @@
     --inverse: #f4f2fa;
     --on-inverse: #111018;
     --shadow: rgba(0, 0, 0, 0.6);
+    /* Calmer dark (PK's list, 20 Dec 2026): violet letter avatars, no yellow ring on +, one dark card for text tiles. */
+    --avatar-bg: #2a2246;
+    --avatar-text: #c9bbff;
+    --create-ring: transparent;
+    --tile-violet: #24212f;
+    --tile-mint: #24212f;
+    --tile-sunshine: #24212f;
+    --tile-coral: #24212f;
     color-scheme: dark;
   }
 }
