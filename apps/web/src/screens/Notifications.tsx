@@ -69,14 +69,13 @@ export function Notifications() {
           <button type="button" className="btn secondary" style={{ maxWidth: 200 }} onClick={() => { setState('loading'); void load(null); }}>Try again</button></section>
       )}
       {state === 'ready' && items.length === 0 && (
-        <section className="empty"><h1>Nothing yet</h1><p>Comments on your posts, answers to your questions, new followers and group requests show here.</p></section>
+        <section className="empty"><h1>Nothing yet</h1></section>
       )}
 
       {items.length > 0 && (
         <>
           {count > 0 && (
             <div className="notif-bar">
-              <span className="muted">{count} unread</span>
               <button type="button" className="linkish" onClick={readAll}>Mark all as read</button>
             </div>
           )}
@@ -101,9 +100,7 @@ export function Notifications() {
               );
             })}
           </ul>
-          {cursor
-            ? <button type="button" className="linkish comments-more" disabled={loadingMore} onClick={() => load(cursor)}>{loadingMore ? 'Loading…' : 'Show older'}</button>
-            : <p className="feed-foot">That’s everything from the last 90 days.</p>}
+          {cursor && <button type="button" className="linkish comments-more" disabled={loadingMore} onClick={() => load(cursor)}>{loadingMore ? 'Loading…' : 'Show older'}</button>}
         </>
       )}
     </>
