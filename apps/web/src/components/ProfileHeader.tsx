@@ -41,7 +41,9 @@ export function ProfileHeader({ p, campusName, counts, listLinks = false, extra,
         <h2>{p.name}</h2>
         <div className="badges">
           {p.memberType && <span className="badge-pill">{memberTypeLabel[p.memberType]}</span>}
-          {p.badges.map((b) => <span key={b} className="badge-pill strong">{b}</span>)}
+          {/* A badge that only repeats the member type (Staff and Staff) is left out. */}
+          {p.badges.filter((b) => !p.memberType || b.toLowerCase() !== memberTypeLabel[p.memberType].toLowerCase())
+            .map((b) => <span key={b} className="badge-pill strong">{b}</span>)}
           {extra}
         </div>
         {detail && <p className="muted">{detail}</p>}

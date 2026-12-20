@@ -56,7 +56,8 @@ export function UserProfile() {
   const top = (
     <header className="topbar">
       <button type="button" className="icon-btn" aria-label="Back" onClick={() => navigate(-1)}><Icon name="back" /></button>
-      <h1 className="topbar-title">{user?.name ?? 'Profile'}</h1>
+      {/* The name shows beside the photo, so the bar only keeps it for screen readers. */}
+      <h1 className="topbar-title"><span className="visually-hidden">{user?.name ?? 'Profile'}</span></h1>
       {user
         ? <button type="button" className="icon-btn" aria-label="Profile options" onClick={() => setMenu(true)}><Icon name="more" /></button>
         : <span style={{ width: 44 }} />}
