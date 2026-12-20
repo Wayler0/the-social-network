@@ -11,6 +11,37 @@
 
 ---
 
+## Status — Sun 20 Dec 2026
+
+**Launched** at 12 noon today on hatua.nextup.co.ke.
+
+**Done today** (pull requests #94 to #112, all merged to `main`, CI green; #94 merged late on 19 Dec):
+- **Getting around:** a tapped post on a profile opens that profile's posts as a feed (#94); Back returns to the exact spot you left, and option menus show only their options (#95).
+- **Fewer words, page by page** (screenshots before and after for each):
+  - Home feed: badges under the name, no 0 on likes and comments (#96).
+  - Post page: comment box at the bottom of the screen (#97).
+  - Create post: character count only near the limit, one-line rules (#98).
+  - Stories: no 24-hours line, Seen by hidden until someone has seen it (#99).
+  - Groups (#100), Ask a Senior (#101), Events (#102), Today board (#103), Notifications (#104), Followers and Following with a Find people button (#105), Edit profile (#106), Emergency (#107).
+  - Help answers match the app as it is now (#108).
+  - Privacy policy lists emergency alerts and events, with current Settings paths (#109).
+  - Personal email title fits on a phone (#110).
+  - Admin: tabs scroll on a phone, plain log entries (#111).
+  - Profiles: name and badge shown once, no zero likes on tiles (#112).
+- **Admin access:** asked Kim to make the first admin on the server; the rest are given roles under Admin → Members.
+
+**In review:**
+- Calmer dark theme: violet letter avatars, no yellow ring on the post button, one dark card for text tiles (#113).
+
+**Decided today:**
+- Work through PK's 19 Dec list after launch, starting with the dark theme, then the post options on the post page.
+- The course list check against the university website waits.
+
+**Still to do:**
+- **PK's list:** which post options to remove from the post page; refine Home and post sharing; Channels (design agreed 19 Dec); reels upload and testing; verified badges; referral and creator monetization, Premium and an earnings dashboard. Chat password waits for chat in v0.2.
+- **Launch issues still open on GitHub:** pilot bug fixes (#28), security check and launch tasks (#15), backups (#36), monitoring (#39), restore test (#40).
+- **Admin:** waiting on Kim to grant the first admin.
+
 ## Status — Sat 19 Dec 2026
 
 **Done today** (pull requests #83 to #92, all merged to `main`, CI green):
