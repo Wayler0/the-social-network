@@ -282,6 +282,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .tabs { display: flex; border-bottom: 1px solid var(--line); position: sticky; top: var(--topbar-h); background: var(--surface); z-index: 5; }
 .tabs button { flex: 1; min-height: var(--tap); border: 0; background: none; font-weight: 600; color: var(--text-3); border-bottom: 2.5px solid transparent; }
 .tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
+/* A row with more tabs than fit on a phone (Admin) scrolls sideways instead of cutting off the last one. */
+.tabs.scroll-tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs.scroll-tabs::-webkit-scrollbar { display: none; }
+.tabs.scroll-tabs button { flex: 0 0 auto; padding: 0 14px; white-space: nowrap; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 64px; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); }
 .list-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
