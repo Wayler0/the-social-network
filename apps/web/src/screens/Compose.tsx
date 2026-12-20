@@ -36,6 +36,7 @@ export function Compose() {
 
   const trimmed = body.trim();
   const tooLong = trimmed.length > POST_MAX;
+  const nearLimit = trimmed.length >= POST_MAX - 200;
   const canPost = (trimmed.length > 0 || !!repostId || !!photo?.imageId) && !tooLong && !posting && !photo?.uploading;
 
   // A chosen photo opens the editor first (crop, zoom, rotate); only the edited photo is uploaded.
@@ -96,11 +97,12 @@ export function Compose() {
       <div className="screen compose-body">
         {groupId && <p className="notice">{announcement
           ? <>Announcement from {groupName ?? 'the club'}. Its members and followers will see it, in their feeds too.</>
-          : <>Posting in {groupName ?? 'the group'}. Only its members will see it.</>}</p>}
+          : <>Only {groupName ? `${groupName} members` : 'group members'} will see this.</>}</p>}
         <label htmlFor="post-body" className="visually-hidden">What’s happening on campus?</label>
         <textarea id="post-body" className="compose-text" placeholder={repostId ? 'Add a comment (optional)' : 'What’s happening on campus?'} autoFocus
-          value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={tooLong} aria-describedby="post-count" />
-        <p id="post-count" className={`hint count${tooLong ? ' over' : ''}`}>{trimmed.length} / {POST_MAX}</p>
+          value={body} onChange={(e) => setBody(e.target.value)} aria-invalid={tooLong} aria-describedby={nearLimit ? 'post-count' : undefined} />
+        {/* The count shows only near the limit (team, 20 Dec 2026). */}
+        {nearLimit && <p id="post-count" className={`hint count${tooLong ? ' over' : ''}`}>{trimmed.length} / {POST_MAX}</p>}
 
         {photo && (
           <div className="compose-photo">
@@ -130,7 +132,7 @@ export function Compose() {
               onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
         </div>}
-        <p className="hint">Be kind. No photos of injured people, and don’t name anyone hurt or killed until it’s officially confirmed. Location data is removed from photos.</p>
+        <p className="hint">Be kind. Don’t post photos of injured people or name anyone hurt until it’s confirmed.</p>
       </div>
     </form>
   );
