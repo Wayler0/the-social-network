@@ -109,8 +109,8 @@ export function ProfileForm({ me, submitLabel, onSaved }: { me: Me; submitLabel:
   return (
     <form className="auth-form" onSubmit={onSubmit} noValidate>
       <div className="field">
-        <label htmlFor="name">Your name</label>
-        <input id="name" className="input" autoComplete="name" value={p.name} maxLength={80} placeholder="Your name"
+        <label htmlFor="name">Name</label>
+        <input id="name" className="input" autoComplete="name" value={p.name} maxLength={80}
           onChange={(e) => set('name', e.target.value)} aria-invalid={errors.name ? 'true' : 'false'} aria-describedby={errors.name ? 'name-msg' : undefined} />
         {errors.name && <span id="name-msg" className="error">{errors.name}</span>}
       </div>
