@@ -47,7 +47,7 @@ export function PostGrid({ posts, href = (p) => `/post/${p.id}` }: { posts: Post
                     </span>
                   : <span className="tile-text">{text}</span>}
               {p.repostOf && <Icon name="repost" size={16} className="tile-badge" />}
-              <span className="tile-likes"><Icon name="heart" size={14} />{p.likeCount}</span>
+              {p.likeCount > 0 && <span className="tile-likes"><Icon name="heart" size={14} />{p.likeCount}</span>}
             </Link>
           </li>
         );
