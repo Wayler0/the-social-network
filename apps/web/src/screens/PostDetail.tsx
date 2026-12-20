@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { PostCard } from '../components/PostCard';
 import { RichText } from '../components/RichText';
 import { ApiError } from '../lib/api';
+import { useLongPress } from '../lib/long-press';
 import { useAuth } from '../lib/auth';
 import { getFeedState, patchPost, removePost } from '../lib/feed-store';
 import { addComment, COMMENT_MAX, deleteComment, getComments, getPost, timeAgo, type Comment, type Post } from '../lib/feed';
@@ -103,18 +104,7 @@ export function PostDetail() {
       <section className="comments" aria-label="Comments">
         {state === 'loading' && <p className="muted comments-empty" role="status">Loading comments…</p>}
         {state === 'ready' && comments.length === 0 && <p className="muted comments-empty">No comments yet.</p>}
-        {comments.map((c) => (
-          <div key={c.id} id={`comment-${c.id}`} className="comment">
-            <Avatar name={c.author.name} photoUrl={c.author.photoUrl} size={32} />
-            <div className="comment-main">
-              <p className="comment-text">{c.author.id ? <Link to={`/u/${c.author.id}`} className="comment-author">{c.author.name}</Link> : <strong>{c.author.name}</strong>} <RichText text={c.body} /></p>
-              <time className="post-meta" dateTime={c.createdAt}>{timeAgo(c.createdAt)}</time>
-            </div>
-            <button type="button" className="icon-btn small" aria-label="Comment options" onClick={() => setMenuFor(c)}>
-              <Icon name="more" size={18} />
-            </button>
-          </div>
-        ))}
+        {comments.map((c) => <CommentRow key={c.id} c={c} onMenu={() => setMenuFor(c)} />)}
         {cursor && <button type="button" className="linkish comments-more" onClick={more}>Show more comments</button>}
       </section>
 
@@ -140,6 +130,23 @@ export function PostDetail() {
           onBlocked={(authorId) => setComments((list) => list.filter((x) => x.author.id !== authorId))}
           onClose={() => setMenuFor(null)} />
       )}
+    </div>
+  );
+}
+
+/** One comment. Press and hold it (or right-click) for Report, Block or Delete; keyboard users get an options button on focus. */
+function CommentRow({ c, onMenu }: { c: Comment; onMenu: () => void }) {
+  const hold = useLongPress(onMenu);
+  return (
+    <div id={`comment-${c.id}`} className="comment" {...hold}>
+      <Avatar name={c.author.name} photoUrl={c.author.photoUrl} size={32} />
+      <div className="comment-main">
+        <p className="comment-text">{c.author.id ? <Link to={`/u/${c.author.id}`} className="comment-author">{c.author.name}</Link> : <strong>{c.author.name}</strong>} <RichText text={c.body} /></p>
+        <time className="post-meta" dateTime={c.createdAt}>{timeAgo(c.createdAt)}</time>
+      </div>
+      <button type="button" className="icon-btn small focus-only" aria-label="Comment options" onClick={onMenu}>
+        <Icon name="more" size={18} />
+      </button>
     </div>
   );
 }
