@@ -106,7 +106,7 @@ export function ProfilePhoto() {
           {busy ? 'Saving…' : me.photoUrl ? 'Change photo' : 'Add photo'}
         </button>
         {me.photoUrl && !busy && <button type="button" className="linkish" onClick={() => void remove()}>Remove</button>}
-        {error ? <p className="error" role="alert">{error}</p> : <p className="hint">A clear photo of your face helps classmates find you.</p>}
+        {error && <p className="error" role="alert">{error}</p>}
       </div>
     </section>
   );
