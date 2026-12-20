@@ -125,7 +125,6 @@ export function StoryNew() {
           </label>
         )}
       </div>
-      <p className="hint story-hint">Disappears after 24 hours. You’ll see who viewed it.</p>
       {error && <p className="error story-hint" role="alert">{error}</p>}
     </div>
   );
