@@ -123,9 +123,8 @@ export function GroupPage() {
               group.followerCount !== null && `${group.followerCount} follower${group.followerCount === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
           </p>
         )}
-        {group.description && <p className="group-desc">{group.description}</p>}
-        {group.posting === 'admins_only' && <p className="hint">Only admins post here.</p>}
-        {club && group.canFollow && !group.following && <p className="hint">Follow to get its announcements in your feed.</p>}
+        {/* A class group's description is made automatically and repeats its name, so it isn't shown (team, 20 Dec 2026). */}
+        {group.description && !group.isClassGroup && <p className="group-desc">{group.description}</p>}
 
         <div className="group-actions">
           {group.myStatus === 'none' && !group.isClassGroup && (
