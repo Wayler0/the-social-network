@@ -441,7 +441,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* ---------- Notifications (v0.2) ---------- */
 .small { font-size: 13px; }
-.notif-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.notif-bar { display: flex; align-items: center; justify-content: flex-end; padding: 4px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .list-row.notif { width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font: inherit; cursor: pointer; }
 .list-row.notif.unread { background: var(--violet-soft); }
 .notif-text { overflow-wrap: anywhere; }
