@@ -51,7 +51,7 @@ export function Today() {
           <button type="button" className="btn secondary" style={{ maxWidth: 200 }} onClick={() => load(null)}>Try again</button></section>
       )}
       {state === 'ready' && items.length === 0 && (
-        <section className="empty"><h1>No announcements</h1><p>Official offices post news and notices here.</p></section>
+        <section className="empty"><h1>No announcements</h1></section>
       )}
 
       <div className="today-list">
@@ -128,7 +128,7 @@ function AnnouncementForm({ offices, onClose, onPosted }: { offices: MyOffice[];
         </label>
         <label className="check">
           <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
-          <span><strong>Urgent</strong> — always shown at the top for everyone. Use only for safety and must-know news.</span>
+          <span>Urgent (safety and must-know news only)</span>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn" disabled={!ok || busy}>{busy ? 'Posting…' : 'Post announcement'}</button>
