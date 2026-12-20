@@ -19,7 +19,7 @@ export function Compose() {
   // Club admins: an announcement goes to the club's members and followers, in their feeds too.
   const announcement = !!groupId && search.get('announcement') === '1';
   const [groupName, setGroupName] = useState<string | null>(null);
-  // "Repost with your comment": the original shows under the text; the comment is optional.
+  // "Repost with a comment": the original shows under the text; the comment is optional.
   const repostId = search.get('repost');
   const [repostSource, setRepostSource] = useState<Post | null>(null);
   useEffect(() => { if (repostId) getPost(repostId).then(setRepostSource).catch(() => setRepostSource(null)); }, [repostId]);

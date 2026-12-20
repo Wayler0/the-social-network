@@ -255,9 +255,9 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
               ? <button type="button" className="sheet-row danger" onClick={() => void undo()}>Undo repost</button>
               : <>
                   <button type="button" className="sheet-row" onClick={() => void quickRepost()}>Repost</button>
-                  <button type="button" className="sheet-row" onClick={() => { setReposting(false); navigate(`/create?repost=${repostTarget}`); }}>Repost with your comment</button>
+                  <button type="button" className="sheet-row" onClick={() => { setReposting(false); navigate(`/create?repost=${repostTarget}`); }}>Repost with a comment</button>
                 </>)}
-            <button type="button" className="sheet-row" onClick={() => { setReposting(false); void share(); }}>Share link</button>
+            <button type="button" className="sheet-row" onClick={() => { setReposting(false); void share(); }}>Share outside Hatua</button>
             <button type="button" className="sheet-row muted" onClick={() => setReposting(false)}>Cancel</button>
           </div>
         </Sheet>

@@ -1,33 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { APP_SLUG } from '../config';
 import { getAnnouncements, type Announcement } from '../lib/community';
 import { timeAgo } from '../lib/feed';
 import { Avatar } from './Avatar';
 import { RichText } from './RichText';
 
-const SEEN_KEY = `${APP_SLUG}.todaySeen`;
-const today = () => new Date().toISOString().slice(0, 10);
-
-/** Has the member already opened the app today? (Per device; only decides whether normal pins start open.) */
-function seenToday(): boolean {
-  try { return localStorage.getItem(SEEN_KEY) === today(); } catch { return false; }
-}
-function markSeen() {
-  try { localStorage.setItem(SEEN_KEY, today()); } catch { /* storage blocked: always open, which is fine */ }
-}
-
 /**
  * Today board at the top of Home (CLAUDE.md section 4.7): pinned announcements from verified offices.
- * Urgent ones always show. Normal ones start open on the first visit of the day and can be collapsed.
+ * Urgent ones always show. Normal ones start folded into one line, so posts come into view sooner (PK's list, 20 Dec 2026).
  */
 export function TodayBoard() {
   const [pins, setPins] = useState<Announcement[] | null>(null);
-  const [open, setOpen] = useState(() => !seenToday());
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     getAnnouncements().then((page) => setPins(page.items.filter((a) => a.pinned))).catch(() => setPins([]));
-    markSeen();
   }, []);
 
   if (!pins || pins.length === 0) return null;
