@@ -53,7 +53,7 @@ export function Emergency() {
             <p className="notice" role="status">Sent. Moderators and campus safety staff have been alerted and can see who you are. If you’re in danger, call a number above too.</p>
           ) : (
             <>
-              <p className="muted">Sends an alert straight to moderators and campus safety offices (security, health centre, Dean of Students). They’ll see your name so they can reach you. Your location is not sent.</p>
+              <p className="muted">Goes to moderators, campus security, the health centre and the Dean of Students. They’ll see your name, not your location.</p>
               <label className="field">
                 <span className="hint">What’s happening and where? (optional)</span>
                 <textarea className="input textarea" rows={3} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)}
@@ -72,7 +72,6 @@ export function Emergency() {
             </>
           )}
         </section>
-        <p className="hint">You can also post in the feed. Please don’t name anyone hurt until it’s officially confirmed.</p>
       </div>
     </>
   );
