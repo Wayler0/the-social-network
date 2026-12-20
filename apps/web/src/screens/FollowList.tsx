@@ -52,7 +52,8 @@ export function FollowList({ which }: { which: 'followers' | 'following' }) {
       {status === 'loading' && <p className="feed-foot" role="status">Loading…</p>}
       {status !== 'loading' && rows.length === 0 && status !== 'error' && (
         <section className="empty" style={{ minHeight: 'auto', paddingTop: 24 }}>
-          <p>{which === 'followers' ? 'No followers yet. Post something and people will find you.' : 'You’re not following anyone yet. Tap a name on a post to see their profile.'}</p>
+          <p>{which === 'followers' ? 'No followers yet' : 'Not following anyone yet'}</p>
+          {which === 'following' && <Link to="/people" className="btn btn-link" style={{ maxWidth: 200 }}>Find people</Link>}
         </section>
       )}
       <ul className="people-list">
