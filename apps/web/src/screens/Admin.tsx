@@ -42,7 +42,7 @@ export function Admin() {
         <span style={{ width: 44 }} />
       </header>
       {tabs.length > 1 && (
-        <div className="tabs scroll-tabs" role="tablist">
+        <div className={admin ? 'tabs scroll-tabs' : 'tabs'} role="tablist">
           {tabs.map(([t, label]) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => show(t)}
               ref={tab === t ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined}>{label}</button>
