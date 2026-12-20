@@ -677,3 +677,7 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 
 /* A member's badge on the time line under the name (CLUB LEADER · 17h). */
 .post-badge { font-size: 10px; padding: 2px 6px; margin-right: 6px; vertical-align: 1px; }
+
+/* Post page: the comment box sits at the bottom of the screen, even when the post is short. */
+.post-page { display: flex; flex-direction: column; min-height: 100dvh; }
+.post-page .comment-footer { margin-top: auto; position: sticky; bottom: 0; background: var(--surface); }

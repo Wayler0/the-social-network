@@ -93,7 +93,8 @@ export function PostDetail() {
   const canDeleteComment = (c: Comment) => !!me && (c.author.id === me.id || post.author.id === me.id || me.isAdmin);
 
   return (
-    <>
+    // A column as tall as the screen, so the comment box stays at the bottom even on a short post.
+    <div className="post-page">
       {back}
       <PostCard post={post} linkToPost={false} onChange={setPost}
         onRemoved={() => { removePost(post.id); navigate('/', { replace: true }); }}
@@ -101,7 +102,7 @@ export function PostDetail() {
 
       <section className="comments" aria-label="Comments">
         {state === 'loading' && <p className="muted comments-empty" role="status">Loading comments…</p>}
-        {state === 'ready' && comments.length === 0 && <p className="muted comments-empty">No comments yet. Say something kind.</p>}
+        {state === 'ready' && comments.length === 0 && <p className="muted comments-empty">No comments yet.</p>}
         {comments.map((c) => (
           <div key={c.id} id={`comment-${c.id}`} className="comment">
             <Avatar name={c.author.name} photoUrl={c.author.photoUrl} size={32} />
@@ -117,6 +118,8 @@ export function PostDetail() {
         {cursor && <button type="button" className="linkish comments-more" onClick={more}>Show more comments</button>}
       </section>
 
+      {/* The box and any send error stay together at the bottom of the screen. */}
+      <div className="comment-footer">
       <form className="comment-form" onSubmit={send}>
         <label htmlFor="comment" className="visually-hidden">Add a comment</label>
         <input id="comment" className="input" placeholder="Add a comment…" maxLength={COMMENT_MAX}
@@ -124,6 +127,7 @@ export function PostDetail() {
         <button type="submit" className="linkish" disabled={!text.trim() || sending}>{sending ? 'Sending…' : 'Send'}</button>
       </form>
       {sendError && <p className="error comment-error" role="alert">{sendError}</p>}
+      </div>
 
       {menuFor && (
         <ContentMenu kind="comment" targetId={menuFor.id} author={menuFor.author}
@@ -136,6 +140,6 @@ export function PostDetail() {
           onBlocked={(authorId) => setComments((list) => list.filter((x) => x.author.id !== authorId))}
           onClose={() => setMenuFor(null)} />
       )}
-    </>
+    </div>
   );
 }
