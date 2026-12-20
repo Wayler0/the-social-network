@@ -45,11 +45,11 @@ export function PersonalEmail() {
     <>
       <header className="topbar">
         <button type="button" className="icon-btn" aria-label="Back" onClick={() => navigate(-1)}><Icon name="back" /></button>
-        <h1 className="topbar-title">Keep access after graduating</h1>
+        <h1 className="topbar-title">Personal email</h1>
         <span style={{ width: 44 }} />
       </header>
       <div className="screen settings">
-        <p className="hint">Only you see it. It’s used for signing in, nothing else.</p>
+        <p className="hint">Sign in with it after you graduate. Only you see it.</p>
 
         {linked && (
           <div className="linked-email">
