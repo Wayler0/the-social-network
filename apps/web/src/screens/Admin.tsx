@@ -42,9 +42,10 @@ export function Admin() {
         <span style={{ width: 44 }} />
       </header>
       {tabs.length > 1 && (
-        <div className="tabs" role="tablist">
+        <div className={admin ? 'tabs scroll-tabs' : 'tabs'} role="tablist">
           {tabs.map(([t, label]) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => show(t)}>{label}</button>
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => show(t)}
+              ref={tab === t ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined}>{label}</button>
           ))}
         </div>
       )}
@@ -461,6 +462,7 @@ const ACTIONS: Record<string, string> = {
   'office.member.remove': 'removed someone from an official account',
   'group.verify_club': 'gave a group the CLUB badge', 'group.unverify_club': 'removed a CLUB badge',
   'dispute.resolve': 'resolved a reg-number dispute',
+  'emergency_handled': 'handled an emergency alert',
 };
 function describe(e: LogEntry): string {
   const words = ACTIONS[e.action] ?? e.action;
@@ -489,7 +491,7 @@ function Log() {
             <span className="list-main">
               <span><strong>{e.by?.name ?? 'System'}</strong> {describe(e)}</span>
               {e.details && typeof e.details.reason === 'string' && <span className="post-meta">“{e.details.reason}”</span>}
-              <span className="post-meta">{e.action} · {timeAgo(e.createdAt)}</span>
+              <span className="post-meta">{timeAgo(e.createdAt)}</span>
             </span>
           </li>
         ))}
