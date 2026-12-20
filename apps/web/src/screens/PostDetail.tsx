@@ -93,7 +93,8 @@ export function PostDetail() {
   const canDeleteComment = (c: Comment) => !!me && (c.author.id === me.id || post.author.id === me.id || me.isAdmin);
 
   return (
-    <>
+    // A column as tall as the screen, so the comment box stays at the bottom even on a short post.
+    <div className="post-page">
       {back}
       <PostCard post={post} linkToPost={false} onChange={setPost}
         onRemoved={() => { removePost(post.id); navigate('/', { replace: true }); }}
@@ -101,7 +102,7 @@ export function PostDetail() {
 
       <section className="comments" aria-label="Comments">
         {state === 'loading' && <p className="muted comments-empty" role="status">Loading comments…</p>}
-        {state === 'ready' && comments.length === 0 && <p className="muted comments-empty">No comments yet. Say something kind.</p>}
+        {state === 'ready' && comments.length === 0 && <p className="muted comments-empty">No comments yet.</p>}
         {comments.map((c) => (
           <div key={c.id} id={`comment-${c.id}`} className="comment">
             <Avatar name={c.author.name} photoUrl={c.author.photoUrl} size={32} />
@@ -136,6 +137,6 @@ export function PostDetail() {
           onBlocked={(authorId) => setComments((list) => list.filter((x) => x.author.id !== authorId))}
           onClose={() => setMenuFor(null)} />
       )}
-    </>
+    </div>
   );
 }
