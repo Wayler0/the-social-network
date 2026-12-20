@@ -221,7 +221,7 @@ function GroupMenu({ group, onClose, onLeave, onChange }: { group: Group; onClos
   }
   const canLeave = group.myStatus !== 'none' && !group.isClassGroup;
   return (
-    <Sheet title="Group options" onClose={onClose}>
+    <Sheet title="Group options" onClose={onClose} menu>
       <div className="sheet-actions">
         <button type="button" className="sheet-row" onClick={() => setReporting(true)}>Report group</button>
         {me?.isAdmin && !group.isClassGroup && (

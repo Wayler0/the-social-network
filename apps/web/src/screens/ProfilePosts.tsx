@@ -14,7 +14,7 @@ export function ProfilePosts({ which }: { which: 'mine' | 'saved' | 'user' }) {
   const { id = '' } = useParams();
   const { me } = useAuth();
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const [start] = useState(() => params.get('start'));
   const [name, setName] = useState<string | null>(null);
   const userId = which === 'user' ? id : me?.id;
@@ -30,9 +30,6 @@ export function ProfilePosts({ which }: { which: 'mine' | 'saved' | 'user' }) {
     return () => { alive = false; };
   }, [which, id]);
 
-  // Remember the last post tapped, so Back from it returns to that post rather than the first one.
-  const remember = useCallback((postId: string) => setParams({ start: postId }, { replace: true }), [setParams]);
-
   if (!userId) return null;
   const title = which === 'saved' ? 'Saved' : which === 'user' && name ? name : 'Posts';
 
@@ -43,7 +40,7 @@ export function ProfilePosts({ which }: { which: 'mine' | 'saved' | 'user' }) {
         <h1 className="topbar-title">{title}</h1>
         <span style={{ width: 44 }} />
       </header>
-      <PostList key={`${which}:${userId}`} load={load} startAt={start} onPostTap={remember}
+      <PostList key={`${which}:${userId}`} load={load} startAt={start} keepAs="posts"
         onSaveChange={which === 'saved' ? 'remove-unsaved' : undefined}
         empty={<p>{which === 'saved' ? 'No saved posts yet.' : 'No posts yet.'}</p>} />
     </>

@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ApiError } from '../lib/api';
 import type { Page, Post } from '../lib/feed';
-import { patchPost, removeAuthor, removePost } from '../lib/feed-store';
+import { freshen, patchPost, removeAuthor, removePost } from '../lib/feed-store';
 import { PostCard } from './PostCard';
 import { PostGrid } from './PostGrid';
+
+/**
+ * Lists kept for Back, by history entry: coming back to a profile shows the same posts (pages
+ * already scrolled through included), so the screen can return you to the same spot. Memory only.
+ */
+const kept = new Map<string, { posts: Post[]; cursor: string | null }>();
 
 /**
  * A list of posts loaded page by page as you scroll (a profile's posts, saved posts).
  * Likes, saves and deletes made here also reach the Home feed. `key` it by what it lists,
  * so switching lists starts fresh.
  */
-export function PostList({ load, empty, onSaveChange, layout = 'list', tileHref, startAt, onPostTap }: {
+export function PostList({ load, empty, onSaveChange, layout = 'list', tileHref, startAt, keepAs }: {
   load: (cursor: string | null) => Promise<Page<Post>>;
   empty: ReactNode;
   /** 'grid': small previews, three to a row (the Profile tab); a tap opens `tileHref`. */
@@ -19,17 +26,21 @@ export function PostList({ load, empty, onSaveChange, layout = 'list', tileHref,
   tileHref?: (p: Post) => string;
   /** List only: scroll to this post once it has loaded, loading more pages until it appears. */
   startAt?: string | null;
-  /** List only: a tap inside a post's card (so Back can return to that post). */
-  onPostTap?: (id: string) => void;
+  /** Keep the loaded posts under this name for this history entry, so Back shows them again. */
+  keepAs?: string;
   /** Saved list: drop a post as soon as it is unsaved. */
   onSaveChange?: 'remove-unsaved';
 }) {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'more' | 'error'>('loading');
+  const { key: entry } = useLocation();
+  const keptKey = keepAs ? `${entry}:${keepAs}` : null;
+  const [initial] = useState(() => (keptKey ? kept.get(keptKey) : undefined));
+  const [posts, setPosts] = useState<Post[]>(() => (initial ? freshen(initial.posts) : []));
+  const [cursor, setCursor] = useState<string | null>(initial?.cursor ?? null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'more' | 'error'>(initial ? 'ready' : 'loading');
   const [error, setError] = useState<string | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
-  const [startShown, setStartShown] = useState(!startAt);
+  // Coming back to a kept list: the screen restores the scroll, so don't jump to the start post.
+  const [startShown, setStartShown] = useState(!startAt || !!initial);
 
   const fetchPage = useCallback(async (from: string | null) => {
     setStatus(from ? 'more' : 'loading'); setError(null);
@@ -48,7 +59,8 @@ export function PostList({ load, empty, onSaveChange, layout = 'list', tileHref,
     }
   }, [load]);
 
-  useEffect(() => { void fetchPage(null); }, [fetchPage]);
+  useEffect(() => { if (!initial) void fetchPage(null); }, [fetchPage, initial]);
+  useEffect(() => { if (keptKey && status === 'ready') kept.set(keptKey, { posts, cursor }); }, [keptKey, status, posts, cursor]);
 
   useEffect(() => {
     const el = sentinel.current;
@@ -99,7 +111,7 @@ export function PostList({ load, empty, onSaveChange, layout = 'list', tileHref,
       {layout === 'grid'
         ? <PostGrid posts={posts} href={tileHref} />
         : posts.map((p) => (
-          <div key={p.id} id={`post-${p.id}`} className="post-anchor" onClickCapture={onPostTap ? () => onPostTap(p.id) : undefined}>
+          <div key={p.id} id={`post-${p.id}`} className="post-anchor">
             <PostCard post={p} onChange={change} onRemoved={removed} onBlocked={blocked} />
           </div>
         ))}
