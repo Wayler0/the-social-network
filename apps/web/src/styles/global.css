@@ -674,3 +674,6 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 
 /* Profile posts opened from a grid tile: the tapped post sits just under the top bar. */
 .post-anchor { scroll-margin-top: var(--topbar-h); }
+
+/* A member's badge on the time line under the name (CLUB LEADER · 17h). */
+.post-badge { font-size: 10px; padding: 2px 6px; margin-right: 6px; vertical-align: 1px; }

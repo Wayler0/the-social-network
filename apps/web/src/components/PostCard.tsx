@@ -129,7 +129,7 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
   const profileHref = !post.office && post.author.id ? `/u/${post.author.id}` : null;
   const who = post.office
     ? <><strong>{post.office.name}</strong>{post.office.verified && <span className="badge-pill strong">Official</span>}</>
-    : <><strong>{post.author.name}</strong>{post.author.badges.map((b) => <span key={b} className="badge-pill">{b}</span>)}</>;
+    : <strong>{post.author.name}</strong>;
 
   return (
     <article className="post" aria-label={`Post by ${post.office?.name ?? post.author.name}`}>
@@ -148,6 +148,10 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
           </div>
           <div className="post-meta">
             {post.office && <span>by {post.author.name} · </span>}
+            {/* A member's badges sit on this line, so the name and Follow keep to one line (team, 20 Dec 2026). */}
+            {!post.office && post.author.badges.length > 0 && (
+              <>{post.author.badges.map((b) => <span key={b} className="badge-pill post-badge">{b}</span>)}<span aria-hidden="true">· </span></>
+            )}
             {post.announcement && <span className="pill announce-pill">Announcement</span>}
             {post.group && <span>{post.announcement ? 'from' : 'in'} <Link to={`/groups/${post.group.id}`} className="post-group-link">{post.group.name}</Link> · </span>}
             <time dateTime={post.createdAt} title={new Date(post.createdAt).toLocaleString()}>{timeAgo(post.createdAt)}</time>
@@ -205,7 +209,7 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
             {post.myReaction && post.myReaction !== 'like'
               ? <span className="react-emoji" aria-hidden="true">{REACTION_EMOJI[post.myReaction]}</span>
               : <Icon name="heart" fill={post.myReaction ? 'currentColor' : 'none'} />}
-            <span>{post.likeCount}</span>
+            {post.likeCount > 0 && <span>{post.likeCount}</span>}
             {topReactions.length > 1 && <span className="react-top" aria-hidden="true">{topReactions.map((r) => REACTION_EMOJI[r]).join('')}</span>}
           </button>
           {picker && <span className="react-backdrop" aria-hidden="true" onClick={() => setPicker(false)} />}
@@ -221,8 +225,8 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
           )}
         </span>
         {linkToPost
-          ? <Link to={href} className="action" aria-label={plural(post.commentCount, 'comment')}><Icon name="comment" /><span>{post.commentCount}</span></Link>
-          : <span className="action static" aria-label={plural(post.commentCount, 'comment')}><Icon name="comment" /><span>{post.commentCount}</span></span>}
+          ? <Link to={href} className="action" aria-label={plural(post.commentCount, 'comment')}><Icon name="comment" />{post.commentCount > 0 && <span>{post.commentCount}</span>}</Link>
+          : <span className="action static" aria-label={plural(post.commentCount, 'comment')}><Icon name="comment" />{post.commentCount > 0 && <span>{post.commentCount}</span>}</span>}
         {/* One button for sharing, like stories: repost inside the app, or share a link outside it. */}
         <button type="button" className={`action${post.repostedByMe ? ' reposted' : ''}`}
           aria-label={`Share or repost${post.repostCount ? `, ${plural(post.repostCount, 'repost')}` : ''}`} onClick={() => setReposting(true)}>
