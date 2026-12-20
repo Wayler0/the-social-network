@@ -132,7 +132,7 @@ export function Compose() {
               onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
         </div>}
-        <p className="hint">Be kind. Don’t post photos of injured people or name anyone hurt until it’s confirmed.</p>
+        <p className="hint">Be kind. Don’t post photos of injured people or name anyone hurt or killed until it’s officially confirmed.</p>
       </div>
     </form>
   );
