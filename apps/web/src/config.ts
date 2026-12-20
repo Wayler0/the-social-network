@@ -25,7 +25,7 @@ export const PUBLIC_URL = 'https://hatua.nextup.co.ke';
  */
 export const CONTACT_EMAIL = '';
 /** Last time the privacy policy and terms changed (shown at the top of both). */
-export const LEGAL_UPDATED = '25 November 2026';
+export const LEGAL_UPDATED = '20 December 2026';
 /** Browser and phone status-bar colour (violet, same as --violet in styles/tokens.css). */
 export const THEME_COLOR = '#6A3DF5';
 /** Background of the dark theme, the default look (DECIDED 25 Nov 2026): status bar and launch screen. */

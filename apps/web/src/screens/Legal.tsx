@@ -52,8 +52,11 @@ export function PrivacyPolicy() {
         <li><strong>Registration or staff number</strong>, optional for students. It is <strong>never shown</strong> to other members;
           only you and the admins can see it.</li>
         <li><strong>Whether you are under 18</strong>, so we can give you safer settings.</li>
-        <li><strong>What you post and do:</strong> posts, photos, comments, stories, questions and answers, likes and reactions, follows,
-          saved posts, groups and clubs you join, reports and blocks, and feedback you send.</li>
+        <li><strong>What you post and do:</strong> posts, photos, comments, stories, questions and answers, events you create and your
+          Going or Interested replies, likes and reactions, follows, saved posts, groups and clubs you join, reports and blocks, and
+          feedback you send.</li>
+        <li><strong>Emergency alerts</strong>, if you use Alert campus safety: your name, the message you add (if any) and the time.
+          Moderators and the campus safety offices see them so they can reach you.</li>
         <li><strong>Sign-in details:</strong> a session cookie that keeps you signed in, and for each session the device/browser name and
           IP address, so you can see where you are signed in and we can stop abuse.</li>
         <li><strong>Push notifications</strong>, only if you turn them on.</li>
@@ -96,9 +99,9 @@ export function PrivacyPolicy() {
 
       <h2>Your rights</h2>
       <ul>
-        <li><strong>See and download</strong> everything we hold about you: Settings → Download my data.</li>
+        <li><strong>See and download</strong> everything we hold about you: Settings → Privacy and safety → Download my data.</li>
         <li><strong>Correct</strong> your details: Profile → Edit profile.</li>
-        <li><strong>Delete</strong> your account: Settings → Delete account.</li>
+        <li><strong>Delete</strong> your account: Settings → Account → Delete account.</li>
         <li><strong>Object or ask questions:</strong> <Contact />. You can also complain to the Office of the Data Protection
           Commissioner (odpc.go.ke).</li>
       </ul>
