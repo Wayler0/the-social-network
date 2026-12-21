@@ -44,7 +44,13 @@ export const POST_SELECT = `
          case when opa.deleted_at is null then ${activeRoles('opa.id')} else '{}' end as rp_author_roles,
          opi.path as rp_image_path, opi.width as rp_image_width, opi.height as rp_image_height,
          (select count(*) from posts rr where rr.repost_of = p.id and rr.deleted_at is null and rr.hidden_at is null)::int as repost_count,
-         exists (select 1 from posts rr where rr.repost_of = p.id and rr.author_user_id = $1 and rr.deleted_at is null) as reposted_by_me
+         exists (select 1 from posts rr where rr.repost_of = p.id and rr.author_user_id = $1 and rr.deleted_at is null) as reposted_by_me,
+         -- A channel poll's answers with their counts, and the viewer's pick (null if not a poll).
+         (select jsonb_build_object(
+                   'options', jsonb_agg(jsonb_build_object('id', po.id, 'label', po.label,
+                     'votes', (select count(*) from poll_votes pv where pv.option_id = po.id)) order by po.position),
+                   'myVote', (select pv.option_id from poll_votes pv where pv.post_id = p.id and pv.user_id = $1))
+            from poll_options po where po.post_id = p.id having count(*) > 0) as poll
     from posts p
     join users au on au.id = p.author_user_id
     left join office_accounts o on o.id = p.author_office_id
@@ -76,7 +82,16 @@ export type PostRow = AuthorRow & {
   rp_author_id: string | null; rp_author_name: string | null; rp_author_photo: string | null; rp_author_roles: string[] | null;
   rp_image_path: string | null; rp_image_width: number | null; rp_image_height: number | null;
   repost_count: number; reposted_by_me: boolean;
+  poll: PollJson | null;
 };
+
+type PollJson = { options: { id: string; label: string; votes: number }[]; myVote: string | null };
+
+/** A poll as the API shows it: answers in order with counts, the total, and the viewer's pick. */
+export function pollBody(poll: PollJson | null) {
+  if (!poll) return null;
+  return { options: poll.options, totalVotes: poll.options.reduce((n, o) => n + o.votes, 0), myVote: poll.myVote };
+}
 
 export function author(r: AuthorRow) {
   return r.author_id
@@ -119,6 +134,8 @@ export function postBody(r: PostRow) {
     },
     repostCount: r.repost_count,
     repostedByMe: r.reposted_by_me,
+    /** A channel poll: the post's text is the question. Null for other posts. */
+    poll: pollBody(r.poll),
   };
 }
 

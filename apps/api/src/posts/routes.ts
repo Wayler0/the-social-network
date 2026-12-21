@@ -9,7 +9,7 @@ import { requireCompleteProfile } from '../me/routes.js';
 import { notify } from '../notifications/notify.js';
 import { CursorError, decodeCursor, page, pageQuery } from '../paging.js';
 import { followsOrMemberOf, notBlocked, visibleEvent, visibleComment, visibleGroup, visiblePost, type ViewerSql } from '../visibility.js';
-import { COMMENT_SELECT, commentBody, POST_SELECT, postBody, REACTIONS, type CommentRow, type PostRow, type Reaction } from './shape.js';
+import { COMMENT_SELECT, commentBody, pollBody, POST_SELECT, postBody, REACTIONS, type CommentRow, type PostRow, type Reaction } from './shape.js';
 
 /** In every query here, $1 is the viewer's id and $2 their campus. */
 const V: ViewerSql = { id: '$1', campusId: '$2' };
@@ -84,7 +84,14 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
       announcement: z.boolean().default(false),
       /** Repost a campus feed post to the feed; `body` is an optional comment. */
       repostOf: z.string().uuid().optional(),
+      /** A channel poll: 2 to 4 answers; `body` is the question. */
+      poll: z.object({
+        options: z.array(z.string().transform((s) => s.trim().replace(/\s+/g, ' ')).pipe(z.string().min(1).max(80))).min(2).max(4)
+          .refine((o) => new Set(o.map((x) => x.toLowerCase())).size === o.length, { message: 'each answer must be different' }),
+      }).strict().optional(),
     }).strict().refine((b) => !b.announcement || b.groupId, { message: 'announcement: only in a club (send groupId)' })
+      .refine((b) => !b.poll || (b.groupId && b.body.length > 0 && !b.imageId && !b.eventId && !b.repostOf && !b.officeId),
+        { message: 'poll: only in a channel, with the question as body and nothing else attached' })
       .refine((b) => !b.repostOf || (!b.groupId && !b.eventId && !b.imageId && !b.officeId && !b.announcement),
         { message: 'repostOf: a repost goes to the feed and has only an optional comment' })
       .refine((b) => b.body.length > 0 || b.eventId || b.repostOf || b.imageId, { message: 'body: cannot be empty' }), req.body, reply);
@@ -110,6 +117,9 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
         }
         // A channel's posts are its announcements: they reach its followers and anyone who opens it.
         if (g.kind === 'channel') body.announcement = true;
+        if (body.poll && g.kind !== 'channel') {
+          return { ok: false, status: 400, error: 'invalid_input', message: 'poll: polls are only in channels.' };
+        }
         if (body.announcement && g.kind !== 'club' && g.kind !== 'channel') {
           return { ok: false, status: 400, error: 'invalid_input', message: 'announcement: only clubs have announcements.' };
         }
@@ -161,6 +171,11 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
         [viewer.campusId, viewer.userId, body.officeId ?? null, body.groupId ?? null, body.body, imageId, body.announcement, body.eventId ?? null, repostOf?.id ?? null],
       );
+      if (body.poll) {
+        await tx.query(
+          `insert into poll_options (post_id, position, label) select $1, o.n - 1, o.label from unnest($2::text[]) with ordinality as o(label, n)`,
+          [rows[0]!.id, body.poll.options]);
+      }
       if (repostOf) await notify(tx, config.APP_NAME, { type: 'repost', userIds: [repostOf.author], actorId: viewer.userId, targetId: repostOf.id });
       return { ok: true, id: rows[0]!.id };
     });
@@ -233,6 +248,9 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
     if (!post) return fail(reply, 404, 'not_found', 'Post not found.');
     if (post.author_id !== viewer.userId) return fail(reply, 403, 'forbidden', 'You can only edit your own posts.');
     if (body.body.length === 0 && !post.event_id && !post.repost_of_id && !post.image_path) return fail(reply, 400, 'invalid_input', 'body: cannot be empty');
+    if (post.poll && post.poll.options.some((o) => o.votes > 0) && body.body !== post.body) {
+      return fail(reply, 409, 'poll_has_votes', 'People have already answered, so the question can’t change.');
+    }
     if (body.body === post.body) return postBody(post);
 
     const wait = await inTransaction(db, async (tx) => {
@@ -374,6 +392,37 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
           [req.auth!.userId, params.data.id],
         );
         return { saved };
+      },
+    });
+  }
+
+  // ---- PUT /api/posts/:id/vote   { optionId } — one answer per member; PUT again changes it
+  // ---- DELETE /api/posts/:id/vote — take the answer back
+  for (const on of [true, false]) {
+    app.route({
+      method: on ? 'PUT' : 'DELETE',
+      url: '/api/posts/:id/vote',
+      handler: async (req, reply) => {
+        let optionId: string | null = null;
+        if (on) {
+          const body = parse(z.object({ optionId: z.string().uuid() }).strict(), req.body, reply);
+          if (!body) return;
+          optionId = body.optionId;
+        }
+        const params = idParam.safeParse(req.params);
+        const post = params.success ? await loadPost(db, req.auth!, params.data.id) : null;
+        if (!post || !post.poll) return fail(reply, 404, 'not_found', 'Poll not found.');
+        const viewer = req.auth!;
+        if (optionId === null) {
+          await db.query('delete from poll_votes where post_id = $1 and user_id = $2', [post.id, viewer.userId]);
+        } else {
+          if (!post.poll.options.some((o) => o.id === optionId)) return fail(reply, 400, 'invalid_input', 'optionId: not an answer of this poll.');
+          await db.query(
+            `insert into poll_votes (post_id, user_id, option_id) values ($1, $2, $3)
+             on conflict (post_id, user_id) do update set option_id = excluded.option_id, created_at = now()`,
+            [post.id, viewer.userId, optionId]);
+        }
+        return pollBody((await loadPost(db, viewer, post.id))!.poll);
       },
     });
   }

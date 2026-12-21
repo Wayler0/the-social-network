@@ -631,7 +631,7 @@ Plain `ILIKE` for now; move to full-text search or Meilisearch if it gets slow.
 
 ---
 
-## 20. Channels ✅ (migration 034, first part)
+## 20. Channels ✅ (migrations 034–035, polls in part two)
 
 A member's own broadcast page (PK's list, 19 Dec 2026). On the server a channel is a **Group** with `kind: "channel"`: always public, only its owner posts (`posting: "admins_only"`, the owner is its only member, as admin), and people **follow** it (`PUT /api/follows/group/:id`) rather than join. One channel per member.
 
@@ -643,7 +643,12 @@ A member's own broadcast page (PK's list, 19 Dec 2026). On the server a channel 
 - Posts: `POST /api/posts { body, imageId?, groupId: <channel> }` by the owner. A channel's posts are always announcements, so they show in followers' feeds (`GET /api/feed`) and to anyone who opens the channel (`GET /api/groups/:id/posts`). Comments, reactions, saves and reports work as for any post.
 - Channels are left out of `GET /api/groups` and the groups in search. `GET /api/search` finds them under `channels: [{ id, name, description, followerCount }]` (`type=channels` for more).
 - `PUT /api/groups/:id/membership` answers `403` for a channel (follow it instead), and the owner can't leave it.
-- Not yet: videos (2 minutes at most), audio, polls and blogs; editing or deleting a channel.
+- **Polls** (migration 035): `POST /api/posts { body: <question>, groupId: <channel>, poll: { options: [2–4 answers, each 1–80 characters, all different] } }`, by the owner, in a channel only. Nothing else is attached to a poll.
+  - Every `Post` has `poll`: `null`, or `{ options: [{ id, label, votes }], totalVotes, myVote }` (`myVote` is the viewer's answer id or null).
+  - `PUT /api/posts/:id/vote { optionId }` picks or changes your answer; `DELETE /api/posts/:id/vote` takes it back. Both answer `200` with the poll. `404` if the post isn't a poll you can see.
+  - Everyone who can see the post sees the counts, never who picked what. Once anyone has answered, `PATCH` can't change the question (`409 poll_has_votes`).
+  - Poll answers are in the data export (`pollAnswers`) and removed when the account is deleted.
+- Not yet: videos (2 minutes at most), audio and blogs; editing or deleting a channel.
 
 ## Not built yet
 Chat, reels, map, ads, emergency button. Order for v0.2 (backend): follows ✅ → stories ✅ → club announcements ✅ → reactions ✅ → events ✅ → push ✅ → chat (end-to-end encrypted, after the library choice and an external review).
