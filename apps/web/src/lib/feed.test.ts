@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { timeAgo } from './feed';
+import { pollPercents, timeAgo } from './feed';
 
 describe('timeAgo', () => {
   const now = Date.parse('2026-11-15T12:00:00Z');
@@ -23,5 +23,15 @@ describe('plural', () => {
     expect(plural(0, 'comment')).toBe('0 comments');
     expect(plural(1, 'comment')).toBe('1 comment');
     expect(plural(2, 'reply', 'replies')).toBe('2 replies');
+  });
+});
+
+describe('pollPercents', () => {
+  const opt = (votes: number, i: number) => ({ id: String(i), label: `A${i}`, votes });
+  it('is 0 for every answer before anyone answers', () => {
+    expect(pollPercents({ options: [0, 0].map(opt), totalVotes: 0, myVote: null })).toEqual([0, 0]);
+  });
+  it('rounds each share to a whole percent', () => {
+    expect(pollPercents({ options: [1, 2].map(opt), totalVotes: 3, myVote: null })).toEqual([33, 67]);
   });
 });

@@ -39,7 +39,19 @@ export type Post = {
   };
   repostCount?: number;
   repostedByMe?: boolean;
+  /** A channel poll: the post's text is the question. */
+  poll?: Poll | null;
 };
+
+/** Answers in order with their counts, the total, and the viewer's own answer (an option id, or null). */
+export type Poll = { options: { id: string; label: string; votes: number }[]; totalVotes: number; myVote: string | null };
+export const POLL_OPTIONS_MAX = 4;
+export const POLL_OPTION_MAX = 80;
+
+/** Each answer's share of the votes, as whole percents (all 0 before anyone answers). */
+export function pollPercents(poll: Poll): number[] {
+  return poll.options.map((o) => (poll.totalVotes ? Math.round((o.votes / poll.totalVotes) * 100) : 0));
+}
 
 export type Comment = { id: string; author: Author; body: string; createdAt: string };
 export type Page<T> = { items: T[]; nextCursor: string | null };
@@ -52,7 +64,10 @@ const page = (path: string, cursor?: string | null, limit = 20) =>
 
 export const getFeed = (cursor?: string | null) => call<Page<Post>>('GET', page('/api/feed', cursor));
 export const getPost = (id: string) => call<Post>('GET', `/api/posts/${encodeURIComponent(id)}`);
-export const createPost = (input: { body: string; imageId?: string; groupId?: string; announcement?: boolean; eventId?: string; repostOf?: string }) => call<Post>('POST', '/api/posts', input);
+export const createPost = (input: { body: string; imageId?: string; groupId?: string; announcement?: boolean; eventId?: string; repostOf?: string; poll?: { options: string[] } }) => call<Post>('POST', '/api/posts', input);
+/** Pick, change (an option id) or take back (null) your answer to a poll. */
+export const votePoll = (postId: string, optionId: string | null) =>
+  call<Poll>(optionId ? 'PUT' : 'DELETE', `/api/posts/${encodeURIComponent(postId)}/vote`, optionId ? { optionId } : undefined);
 /** Change your own post's text (the photo stays). */
 export const editPost = (id: string, body: string) => call<Post>('PATCH', `/api/posts/${encodeURIComponent(id)}`, { body });
 /** Undo your repost of a post (the original's id). */
