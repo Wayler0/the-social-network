@@ -8,6 +8,8 @@ import type { Queryable } from '../images/store.js';
 /** Role badges shown on profiles. Admin is a permission, not a badge. */
 const BADGES: Record<string, string> = {
   staff: 'Staff', student_leader: 'Student Leader', club_leader: 'Club Leader', moderator: 'Moderator',
+  // Shown by the app as a tick after the name, not as a badge.
+  verified: 'Verified',
 };
 
 export type MeRow = {

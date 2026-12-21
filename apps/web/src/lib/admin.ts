@@ -46,10 +46,10 @@ export type AdminUser = {
   roles: { id: string; role: Role; title: string | null; endsAt: string | null }[];
 };
 
-export const ROLES = ['staff', 'student_leader', 'club_leader', 'moderator', 'admin'] as const;
+export const ROLES = ['verified', 'staff', 'student_leader', 'club_leader', 'moderator', 'admin'] as const;
 export type Role = (typeof ROLES)[number];
 export const roleLabel: Record<Role, string> = {
-  staff: 'Staff', student_leader: 'Student Leader', club_leader: 'Club Leader', moderator: 'Moderator', admin: 'Admin',
+  verified: 'Verified', staff: 'Staff', student_leader: 'Student Leader', club_leader: 'Club Leader', moderator: 'Moderator', admin: 'Admin',
 };
 
 export type AdminOffice = {

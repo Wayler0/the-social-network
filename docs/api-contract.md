@@ -419,7 +419,7 @@ Code: `apps/api/src/admin/`. Everything is limited to the staff member's own cam
 | `GET /api/admin/users?q=` | Find members by name, email or member number (2+ characters, max 20 results). Returns **AdminUser** |
 | `POST /api/admin/users/:id/suspend` | `{ reason, until? }` — `until` is an ISO time in the future; leave it out for "until an admin lifts it". Signs the member out everywhere. Not yourself. → **AdminUser** |
 | `POST /api/admin/users/:id/unsuspend` | → **AdminUser** |
-| `POST /api/admin/users/:id/roles` | `{ role: "staff"\|"student_leader"\|"club_leader"\|"moderator"\|"admin", title?, endsAt? }` → `201` **AdminUser**. `staff` only for accounts that signed up with a staff email. `409 already_has_role` |
+| `POST /api/admin/users/:id/roles` | `{ role: "staff"\|"student_leader"\|"club_leader"\|"moderator"\|"admin"\|"verified", title?, endsAt? }` → `201` **AdminUser**. `staff` only for accounts that signed up with a staff email. `verified` (after an identity check) takes no title and shows in `badges` as `"Verified"`, which the app draws as a tick after the name. `409 already_has_role` |
 | `DELETE /api/admin/roles/:id` | Ends the role now (kept as history) → `204`. You cannot end your own admin role |
 | `GET /api/admin/offices` | `{ items: [{ id, name, type, verified, createdAt, members: [{ id, name, role, since }] }] }` |
 | `POST /api/admin/offices` | `{ name, type: "department"\|"office"\|"student_council"\|"club" }` → `201`. Offices made here are official (`verified`). `409 office_name_taken` |

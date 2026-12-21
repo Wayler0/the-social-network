@@ -16,6 +16,7 @@ import {
 import { getEvents, type CampusEvent } from '../lib/events';
 import { follow, type Post } from '../lib/feed';
 import { GroupBadges } from './Groups';
+import { VerifiedTick } from '../components/VerifiedTick';
 
 /**
  * One group: about, join/leave, its posts (members only), members, and join requests for admins (issue #25).
@@ -115,7 +116,7 @@ export function GroupPage() {
       {top(group.name)}
       <section className="group-head">
         <span className="group-icon large" aria-hidden="true">{group.name.trim()[0]?.toUpperCase()}</span>
-        <h2>{group.name}</h2>
+        <h2>{group.name}{group.kind === 'club' && group.clubVerified && <VerifiedTick />}</h2>
         <GroupBadges g={group} />
         {(group.memberCount !== null || group.followerCount !== null) && (
           <p className="post-meta">
@@ -224,14 +225,14 @@ function GroupMenu({ group, onClose, onLeave, onChange }: { group: Group; onClos
       <div className="sheet-actions">
         <button type="button" className="sheet-row" onClick={() => setReporting(true)}>Report group</button>
         {me?.isAdmin && !group.isClassGroup && (
-          // Admins give the CLUB badge after checking the Dean of Students' list of registered societies.
+          // Admins give the verified tick after checking the Dean of Students' list of registered societies.
           <button type="button" className="sheet-row" onClick={async () => {
             setError(null);
             try {
               const r = await setClubVerified(group.id, !group.clubVerified);
               onChange({ ...group, clubVerified: r.clubVerified, kind: r.clubVerified ? 'club' : group.kind }); onClose();
             } catch (err) { setError(err instanceof ApiError ? err.message : 'That didn’t work.'); }
-          }}>{group.clubVerified ? 'Remove CLUB badge' : 'Give CLUB badge (registered society)'}</button>
+          }}>{group.clubVerified ? 'Remove verified tick' : 'Give verified tick (registered society)'}</button>
         )}
         {canLeave && <button type="button" className="sheet-row danger" onClick={onLeave}>{group.myStatus === 'pending' ? 'Cancel request' : 'Leave group'}</button>}
         <button type="button" className="sheet-row muted" onClick={onClose}>Cancel</button>

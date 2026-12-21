@@ -8,6 +8,7 @@ import { ApiError } from '../lib/api';
 import { channelHref } from '../lib/channels';
 import { memberTypeLabel } from '../lib/profile';
 import { search, SEARCH_MIN, type SearchResult, type SearchType } from '../lib/search';
+import { isVerified, pillBadges, VerifiedTick } from '../components/VerifiedTick';
 
 const TABS: { type: SearchType; label: string }[] = [
   { type: 'all', label: 'All' }, { type: 'people', label: 'People' }, { type: 'groups', label: 'Groups' }, { type: 'channels', label: 'Channels' },
@@ -84,7 +85,7 @@ export function Search() {
                   <li key={p.id} className="person-row">
                     <Link to={`/u/${p.id}`} className="person-main">
                       <Avatar name={p.name} photoUrl={p.photoUrl} />
-                      <span><strong>{p.name}</strong>{p.badges.map((b) => <span key={b} className="badge-pill">{b}</span>)}
+                      <span><strong>{p.name}</strong>{isVerified(p.badges) && <VerifiedTick />}{pillBadges(p.badges).map((b) => <span key={b} className="badge-pill">{b}</span>)}
                         <span className="muted search-meta">{[memberTypeLabel[p.memberType], p.course, p.yearOfStudy ? `Year ${p.yearOfStudy}` : null].filter(Boolean).join(' · ')}</span></span>
                     </Link>
                   </li>
@@ -101,7 +102,7 @@ export function Search() {
                   <li key={g.id} className="person-row">
                     <Link to={`/groups/${g.id}`} className="person-main">
                       <span className="group-mark" aria-hidden="true">{g.name.slice(0, 1).toUpperCase()}</span>
-                      <span><strong>{g.name}</strong>{g.kind === 'club' && g.clubVerified && <span className="badge-pill">CLUB</span>}
+                      <span><strong>{g.name}</strong>{g.kind === 'club' && g.clubVerified && <VerifiedTick />}
                         <span className="muted search-meta">{g.visibility === 'private' ? 'Private' : 'Public'} · {g.memberCount} {g.memberCount === 1 ? 'member' : 'members'}</span></span>
                     </Link>
                   </li>

@@ -4,11 +4,11 @@ import { Icon } from '../components/Icon';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { createGroup, getGroups, type Group } from '../lib/community';
+import { VerifiedTick } from '../components/VerifiedTick';
 
 export function GroupBadges({ g }: { g: Group }) {
   return (
     <span className="badges">
-      {g.kind === 'club' && g.clubVerified && <span className="badge-pill strong">Club</span>}
       {g.isClassGroup && <span className="badge-pill">Class</span>}
       {g.visibility === 'private' && <span className="badge-pill">Private</span>}
       {g.studentOnly && <span className="badge-pill">Students only</span>}
@@ -65,7 +65,7 @@ export function Groups() {
             <Link to={`/groups/${g.id}`} className="list-row">
               <span className="group-icon" aria-hidden="true">{g.name.trim()[0]?.toUpperCase()}</span>
               <span className="list-main">
-                <strong>{g.name}</strong>
+                <strong>{g.name}{g.kind === 'club' && g.clubVerified && <VerifiedTick />}</strong>
                 <GroupBadges g={g} />
                 <span className="post-meta">
                   {g.memberCount !== null && `${g.memberCount} member${g.memberCount === 1 ? '' : 's'}`}
