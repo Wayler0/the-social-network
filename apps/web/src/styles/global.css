@@ -710,4 +710,8 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 .channel-bar-photo img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
 .channel-bar-photo .icon-btn { position: absolute; top: -10px; right: -10px; background: var(--raised); border-radius: 50%; }
 .channel-bar-error { margin: 0 0 6px; }
-
+.channel-search { margin: 12px 16px 0; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; min-height: 44px; border-radius: 22px; background: var(--fill); color: var(--text-3); }
+.channel-search input { flex: 1; min-width: 0; height: 42px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; outline: none; }
+.channel-search input::-webkit-search-cancel-button { display: none; }
+.channel-search .search-clear { position: static; transform: none; }
+.channel-search:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }

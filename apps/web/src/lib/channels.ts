@@ -9,6 +9,6 @@ import type { Group } from './community';
 export type ChannelList = { mine: Group | null; items: Group[] };
 export const CHANNEL_NAME_MAX = 60;
 export const CHANNEL_ABOUT_MAX = 300;
-export const getChannels = () => call<ChannelList>('GET', '/api/channels');
+export const getChannels = (q?: string) => call<ChannelList>('GET', q ? `/api/channels?q=${encodeURIComponent(q)}` : '/api/channels');
 export const createChannel = (input: { name: string; description?: string }) => call<Group>('POST', '/api/channels', input);
 export const channelHref = (id: string) => `/channels/${encodeURIComponent(id)}`;

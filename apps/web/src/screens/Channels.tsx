@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
 import { ApiError } from '../lib/api';
 import { CHANNEL_ABOUT_MAX, CHANNEL_NAME_MAX, channelHref, createChannel, getChannels, type ChannelList } from '../lib/channels';
@@ -17,11 +18,18 @@ export function Channels() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null); // a follow request is in flight for this channel
+  const [q, setQ] = useState('');
+  const term = q.trim();
+  const searching = term.length >= 2;
 
-  const load = useCallback(async () => {
-    try { setList(await getChannels()); setState('ready'); } catch { setState('error'); }
+  const load = useCallback(async (find?: string) => {
+    try { setList(await getChannels(find)); setState('ready'); } catch { setState('error'); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  // Results as you type, after a short pause; under 2 characters shows every channel.
+  useEffect(() => {
+    const timer = setTimeout(() => { void load(searching ? term : undefined); }, searching ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [term, searching, load]);
 
   async function toggle(c: Group) {
     if (busyId) return;
@@ -38,20 +46,27 @@ export function Channels() {
   return (
     <>
       <header className="topbar"><h1 className="topbar-title">Channels</h1></header>
+      <form role="search" className="channel-search" onSubmit={(e) => e.preventDefault()}>
+        <label htmlFor="channel-q" className="visually-hidden">Search channels</label>
+        <Icon name="discover" size={18} aria-hidden="true" />
+        <input id="channel-q" type="search" enterKeyHint="search" autoComplete="off" maxLength={80}
+          placeholder="Search channels" value={q} onChange={(e) => setQ(e.target.value)} />
+        {q && <button type="button" className="icon-btn search-clear" aria-label="Clear search" onClick={() => setQ('')}><Icon name="close" size={18} /></button>}
+      </form>
       {state === 'loading' && <p className="feed-foot" role="status">Loading…</p>}
-      {state === 'error' && <p className="feed-foot" role="alert">Channels didn’t load. <button type="button" className="linkish" onClick={load}>Try again</button></p>}
+      {state === 'error' && <p className="feed-foot" role="alert">Channels didn’t load. <button type="button" className="linkish" onClick={() => load(searching ? term : undefined)}>Try again</button></p>}
       {state === 'ready' && list && (
         <>
-          <section className="channel-mine">
+          {!searching && <section className="channel-mine">
             {list.mine
               ? <Link to={channelHref(list.mine.id)} className="channel-row">
                   <span className="group-icon" aria-hidden="true">{list.mine.name.trim()[0]?.toUpperCase()}</span>
                   <span className="channel-row-text"><strong>{list.mine.name}</strong><span className="muted">Your channel · {followers(list.mine.followerCount)}</span></span>
                 </Link>
               : <button type="button" className="btn" onClick={() => setCreating(true)}>Start your channel</button>}
-          </section>
+          </section>}
           {list.items.length === 0
-            ? <p className="feed-foot">No channels yet.</p>
+            ? <p className="feed-foot">{searching ? `No channels match “${term}”.` : 'No channels yet.'}</p>
             : <ul className="channel-list">
                 {list.items.map((c) => (
                   <li key={c.id} className="channel-row">

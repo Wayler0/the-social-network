@@ -96,6 +96,17 @@ describe.skipIf(!url)('Channels (real database, seed data)', () => {
     expect((await as('brian', 'POST', `/api/posts/${posted.json().id}/comments`, { body: 'Nice' })).statusCode).toBe(201);
   });
 
+  it('finds channels by name or about line, in the Channels list and in search', async () => {
+    const talk = (await make('amina', 'Amina Talks', 'Hostel news and exams')).json();
+    await make('brian', 'Brian Builds', 'Robots and code');
+    const found = (await as('cynthia', 'GET', '/api/channels?q=hostel')).json();
+    expect(found.items.map((c: { id: string }) => c.id)).toEqual([talk.id]);
+    expect((await as('cynthia', 'GET', '/api/channels?q=x')).statusCode).toBe(400);
+    const search = (await as('cynthia', 'GET', '/api/search?q=Amina%20Talks&type=channels')).json();
+    expect(search.channels).toEqual([{ id: talk.id, name: 'Amina Talks', description: 'Hostel news and exams', followerCount: 0 }]);
+    expect((await as('cynthia', 'GET', '/api/search?q=Talks')).json().channels.map((c: { id: string }) => c.id)).toEqual([talk.id]);
+  });
+
   it('the owner cannot leave their channel', async () => {
     const ch = (await make('amina')).json();
     expect((await as('amina', 'DELETE', `/api/groups/${ch.id}/membership`)).statusCode).toBe(403);
