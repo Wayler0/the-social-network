@@ -690,3 +690,24 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 /* Post page: the comment box sits at the bottom of the screen, even when the post is short. */
 .post-page { display: flex; flex-direction: column; min-height: 100dvh; }
 .post-page .comment-footer { margin-top: auto; position: sticky; bottom: 0; background: var(--surface); }
+
+/* Channels (PK's list, 21 Dec 2026). */
+.channel-mine { padding: 16px; border-bottom: 1px solid var(--line); }
+.channel-list { list-style: none; margin: 0; padding: 0; }
+.channel-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none; }
+.channel-mine .channel-row { padding: 0; }
+.channel-row-link { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.channel-row-text { display: flex; flex-direction: column; min-width: 0; }
+.channel-row-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channel-row-text .muted { font-size: 13px; }
+.channel-feed { flex: 1; }
+.channel-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+.channel-bar-row { display: flex; align-items: flex-end; gap: 6px; }
+.channel-input { flex: 1; min-height: 44px; max-height: 140px; resize: none; padding: 10px 14px; border-radius: 22px; }
+.channel-send { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--button); color: #fff; display: flex; align-items: center; justify-content: center; }
+.channel-send:disabled { opacity: 0.4; }
+.channel-bar-photo { position: relative; width: 72px; margin: 0 0 8px 50px; }
+.channel-bar-photo img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
+.channel-bar-photo .icon-btn { position: absolute; top: -10px; right: -10px; background: var(--raised); border-radius: 50%; }
+.channel-bar-error { margin: 0 0 6px; }
+

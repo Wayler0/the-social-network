@@ -17,7 +17,7 @@ import { ensureGroupHasAdmin } from './admins.js';
 const V: ViewerSql = { id: '$1', campusId: '$2' };
 const GROUPS_PER_DAY = 5;
 
-const GROUP_SELECT = `
+export const GROUP_SELECT = `
   select g.id, g.name, g.description, g.visibility, g.student_only, g.kind, g.posting, g.auto_type,
          g.club_verified_at is not null as club_verified, g.created_at, g.created_at::text as cursor_at,
          (select count(*) from group_members c where c.group_id = g.id and c.status = 'active')::int as member_count,
@@ -28,14 +28,16 @@ const GROUP_SELECT = `
     from groups g
     left join group_members m on m.group_id = g.id and m.user_id = $1`;
 
-type GroupRow = {
+export type GroupRow = {
   id: string; name: string; description: string | null; visibility: 'public' | 'private'; student_only: boolean;
-  kind: 'group' | 'club'; posting: 'everyone' | 'admins_only'; auto_type: string; club_verified: boolean;
+  kind: 'group' | 'club' | 'channel'; posting: 'everyone' | 'admins_only'; auto_type: string; club_verified: boolean;
   created_at: Date; cursor_at: string; member_count: number; my_status: 'pending' | 'active' | null; my_role: 'admin' | 'member' | null;
   following: boolean; follower_count: number;
 };
 
-function groupBody(g: GroupRow) {
+const followable = (g: Pick<GroupRow, 'kind' | 'visibility'>) => (g.kind === 'club' || g.kind === 'channel') && g.visibility === 'public';
+
+export function groupBody(g: GroupRow) {
   const insider = g.my_status === 'active';
   return {
     id: g.id, name: g.name, description: g.description, visibility: g.visibility, studentOnly: g.student_only,
@@ -43,13 +45,13 @@ function groupBody(g: GroupRow) {
     // Private groups show name and description only to non-members.
     memberCount: g.visibility === 'public' || insider ? g.member_count : null,
     myStatus: g.my_status ?? 'none', myRole: insider ? g.my_role : null,
-    // Public clubs can be followed without joining (v0.2): their announcements reach followers' feeds.
-    canFollow: g.kind === 'club' && g.visibility === 'public',
-    following: g.following, followerCount: g.kind === 'club' && g.visibility === 'public' ? g.follower_count : null,
+    // Public clubs and channels can be followed without joining: their announcements reach followers' feeds.
+    canFollow: followable(g),
+    following: g.following, followerCount: followable(g) ? g.follower_count : null,
   };
 }
 
-async function loadGroup(q: Queryable, viewer: { userId: string; campusId: string }, groupId: string): Promise<GroupRow | null> {
+export async function loadGroup(q: Queryable, viewer: { userId: string; campusId: string }, groupId: string): Promise<GroupRow | null> {
   const { rows } = await q.query<GroupRow>(`${GROUP_SELECT} where g.id = $3 and ${visibleGroup('g', V)}`, [viewer.userId, viewer.campusId, groupId]);
   return rows[0] ?? null;
 }
@@ -101,7 +103,7 @@ export async function groupRoutes(app: FastifyInstance, { config, db }: { config
     const filter = q.mine === 'true' ? 'm.user_id is not null' : `(g.auto_type = 'none' or m.status = 'active')`;
     const { rows } = await db.query<GroupRow>(
       `${GROUP_SELECT}
-        where ${visibleGroup('g', V)} and ${filter}
+        where ${visibleGroup('g', V)} and ${filter} and g.kind <> 'channel'
           and ($3::timestamptz is null or (g.created_at, g.id) < ($3::timestamptz, $4::uuid))
         order by g.created_at desc, g.id desc
         limit $5`,
@@ -159,6 +161,7 @@ export async function groupRoutes(app: FastifyInstance, { config, db }: { config
     const g = params.success ? await loadGroup(db, req.auth!, params.data.id) : null;
     if (!g) return notFound(reply);
     if (g.auto_type === 'course_year') return fail(reply, 403, 'forbidden', 'Class groups follow your course and year in your profile.');
+    if (g.kind === 'channel') return fail(reply, 403, 'forbidden', 'Channels are followed, not joined.');
     if (g.my_status) return { status: g.my_status };                       // already in, or already asked
     if (!(await requireCompleteProfile(db, req, reply))) return;
     const status = g.visibility === 'public' ? 'active' : 'pending';
@@ -183,6 +186,7 @@ export async function groupRoutes(app: FastifyInstance, { config, db }: { config
     if (g.auto_type === 'course_year' && g.my_status) {
       return fail(reply, 403, 'forbidden', 'Class groups follow your course and year in your profile.');
     }
+    if (g.kind === 'channel' && g.my_status) return fail(reply, 403, 'forbidden', 'You can’t leave your own channel.');
     await inTransaction(db, async (tx) => {
       await tx.query('select 1 from groups where id = $1 for update', [g.id]);   // one leave at a time per group
       const { rows } = await tx.query<{ role: string; status: string }>(
@@ -314,7 +318,7 @@ export async function groupRoutes(app: FastifyInstance, { config, db }: { config
     if (!q) return;
     const g = params.success ? await loadGroup(db, req.auth!, params.data.id) : null;
     if (!g) return notFound(reply);
-    const publicClub = g.kind === 'club' && g.visibility === 'public';
+    const publicClub = followable(g);
     if (g.my_status !== 'active' && !(publicClub && q.channel !== 'discussion')) {
       return fail(reply, 403, 'forbidden', 'Join the group to see its posts.');
     }

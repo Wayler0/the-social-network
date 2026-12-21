@@ -15,7 +15,7 @@ const id = encodeURIComponent;
 export type Group = {
   id: string; name: string; description: string | null;
   visibility: 'public' | 'private'; studentOnly: boolean;
-  kind: 'group' | 'club'; clubVerified: boolean; posting: 'everyone' | 'admins_only';
+  kind: 'group' | 'club' | 'channel'; clubVerified: boolean; posting: 'everyone' | 'admins_only';
   isClassGroup: boolean; memberCount: number | null;
   myStatus: 'none' | 'pending' | 'active'; myRole: 'member' | 'admin' | null;
   /** Club follows (v0.2): only public clubs can be followed; followerCount is null otherwise. */

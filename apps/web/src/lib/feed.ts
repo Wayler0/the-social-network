@@ -13,7 +13,7 @@ export type Post = {
   id: string;
   author: Author;
   office: Office | null;
-  group: { id: string; name: string; kind?: 'group' | 'club' } | null;
+  group: { id: string; name: string; kind?: 'group' | 'club' | 'channel' } | null;
   /** A club announcement (club admins only); also shown in followers' feeds. */
   announcement?: boolean;
   body: string;

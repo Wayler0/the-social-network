@@ -71,7 +71,16 @@ export function visiblePost(alias: string, v: ViewerSql): string {
            and (${alias}.group_id is null
                 or exists (select 1 from groups vg where vg.id = ${alias}.group_id and ${visibleGroup('vg', v)}
                              and (${isActiveMember(`${alias}.group_id`, v)}
-                                  or (${alias}.announcement and vg.kind = 'club' and vg.visibility = 'public')))))`;
+                                  or (${alias}.announcement and ${followableGroup('vg')})))))`;
+}
+
+/**
+ * A group anyone who may see it can follow, and whose announcements anyone may read: a public
+ * club, or a channel (channels are always public). `alias` is a groups row.
+ */
+export function followableGroup(alias: string): string {
+  if (!IDENT.test(alias)) throw new Error(`visibility: bad identifier ${alias}`);
+  return `(${alias}.kind in ('club', 'channel') and ${alias}.visibility = 'public')`;
 }
 
 /** The viewer follows, or is an active member of, the club in `groupCol` (club announcements in the feed). */
@@ -163,5 +172,5 @@ export function visibleEvent(alias: string, v: ViewerSql): string {
            and (${alias}.group_id is null
                 or exists (select 1 from groups eg where eg.id = ${alias}.group_id and ${visibleGroup('eg', v)}
                              and (${isActiveMember(`${alias}.group_id`, v)}
-                                  or (eg.kind = 'club' and eg.visibility = 'public')))))`;
+                                  or ${followableGroup('eg')}))))`;
 }

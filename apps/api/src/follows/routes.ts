@@ -7,7 +7,7 @@ import { notify } from '../notifications/notify.js';
 import { fail, iso, parse, useContractErrors, uuid } from '../http.js';
 import type { Queryable } from '../images/store.js';
 import { CursorError, decodeCursor, page, pageQuery } from '../paging.js';
-import { notBlocked, visibleGroup, type ViewerSql } from '../visibility.js';
+import { followableGroup, notBlocked, visibleGroup, type ViewerSql } from '../visibility.js';
 
 /** In every query here, $1 is the viewer's id, $2 their campus and $3 the target. */
 const V: ViewerSql = { id: '$1', campusId: '$2' };
@@ -19,14 +19,14 @@ export type FollowTarget = 'user' | 'office' | 'group';
  * What may be followed, per type. Anything else answers 404, so following reveals nothing:
  *   user   — another live member of your campus, no block either way;
  *   office — a verified office account of your campus;
- *   group  — a public club of your campus that you may see (staff never see student-only groups).
+ *   group  — a public club or a channel of your campus that you may see (staff never see student-only groups).
  *            Private clubs and ordinary groups are joined, not followed.
  */
 const FOLLOWABLE: Record<FollowTarget, string> = {
   user:   `select 1 from users t where t.id = $3 and t.id <> $1 and t.campus_id = $2 and t.deleted_at is null and ${notBlocked('t.id', V)}`,
   // $1 is unused here but bound, so give it a type.
   office: `select 1 from office_accounts t where t.id = $3 and t.campus_id = $2 and t.verified and $1::uuid is not null`,
-  group:  `select 1 from groups t where t.id = $3 and t.kind = 'club' and t.visibility = 'public' and ${visibleGroup('t', V)}`,
+  group:  `select 1 from groups t where t.id = $3 and ${followableGroup('t')} and ${visibleGroup('t', V)}`,
 };
 
 const params = z.object({ type: z.enum(['user', 'office', 'group']), id: uuid });
@@ -157,7 +157,7 @@ export async function cleanupFollows(db: Queryable): Promise<number> {
     `delete from follows f
       where (f.target_type = 'user'   and not exists (select 1 from users u where u.id = f.target_id and u.deleted_at is null))
          or (f.target_type = 'office' and not exists (select 1 from office_accounts o where o.id = f.target_id))
-         or (f.target_type = 'group'  and not exists (select 1 from groups g where g.id = f.target_id and g.kind = 'club' and g.visibility = 'public'))`);
+         or (f.target_type = 'group'  and not exists (select 1 from groups g where g.id = f.target_id and ${followableGroup('g')}))`);
   await db.query(`delete from rate_limit_events where bucket = 'follow_user' and created_at < now() - interval '1 day'`);
   return rowCount ?? 0;
 }

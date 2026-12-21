@@ -63,6 +63,7 @@ export async function searchRoutes(app: FastifyInstance, { db }: { db: Db }) {
            from groups g
           where ${visibleGroup('g', V)} and (g.name ilike $3 escape '\\' or g.description ilike $3 escape '\\')
             and (g.auto_type <> 'course_year' or ${isActiveMember('g.id', V)})
+            and g.kind <> 'channel'   -- channels are found in the Channels tab
           order by (g.name ilike $3 escape '\\') desc, member_count desc, g.name
           limit ${limit}`, args) : null,
       want('posts') ? db.query<PostRow>(
