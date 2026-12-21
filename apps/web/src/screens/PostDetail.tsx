@@ -10,6 +10,7 @@ import { useLongPress } from '../lib/long-press';
 import { useAuth } from '../lib/auth';
 import { getFeedState, patchPost, removePost } from '../lib/feed-store';
 import { addComment, COMMENT_MAX, deleteComment, getComments, getPost, timeAgo, type Comment, type Post } from '../lib/feed';
+import { isVerified, VerifiedTick } from '../components/VerifiedTick';
 
 /** One post with its comments, oldest first, and a box to add one (issue #22). */
 export function PostDetail() {
@@ -141,7 +142,7 @@ function CommentRow({ c, onMenu }: { c: Comment; onMenu: () => void }) {
     <div id={`comment-${c.id}`} className="comment" {...hold}>
       <Avatar name={c.author.name} photoUrl={c.author.photoUrl} size={32} />
       <div className="comment-main">
-        <p className="comment-text">{c.author.id ? <Link to={`/u/${c.author.id}`} className="comment-author">{c.author.name}</Link> : <strong>{c.author.name}</strong>} <RichText text={c.body} /></p>
+        <p className="comment-text">{c.author.id ? <Link to={`/u/${c.author.id}`} className="comment-author">{c.author.name}</Link> : <strong>{c.author.name}</strong>}{isVerified(c.author.badges) && <VerifiedTick />} <RichText text={c.body} /></p>
         <time className="post-meta" dateTime={c.createdAt}>{timeAgo(c.createdAt)}</time>
       </div>
       <button type="button" className="icon-btn small focus-only" aria-label="Comment options" onClick={onMenu}>

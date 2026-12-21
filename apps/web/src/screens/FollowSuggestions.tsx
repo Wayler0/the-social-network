@@ -6,6 +6,7 @@ import { ApiError } from '../lib/api';
 import { follow } from '../lib/feed';
 import { takeReturnTo } from '../lib/return-to';
 import { getSuggestions, type SuggestedClub, type SuggestedPerson } from '../lib/suggestions';
+import { isVerified, pillBadges, VerifiedTick } from '../components/VerifiedTick';
 
 const GOAL_PEOPLE = 5;
 
@@ -81,7 +82,7 @@ export function FollowSuggestions({ onboarding = false }: { onboarding?: boolean
               <li key={p.id} className="person-row">
                 <Link to={`/u/${p.id}`} className="person-main">
                   <Avatar name={p.name} photoUrl={p.photoUrl} size={44} />
-                  <span><strong>{p.name}</strong>{p.badges.map((b) => <span key={b} className="badge-pill"> {b}</span>)}<br />
+                  <span><strong>{p.name}</strong>{isVerified(p.badges) && <VerifiedTick />}{pillBadges(p.badges).map((b) => <span key={b} className="badge-pill"> {b}</span>)}<br />
                     <span className="muted person-why">{[p.course, p.reason].filter(Boolean).join(' · ')}</span></span>
                 </Link>
                 {button('user', p.id, p.name)}
@@ -99,7 +100,7 @@ export function FollowSuggestions({ onboarding = false }: { onboarding?: boolean
               <li key={c.id} className="person-row">
                 <Link to={`/groups/${c.id}`} className="person-main">
                   <span className="group-icon" aria-hidden="true">{c.name.trim()[0]?.toUpperCase()}</span>
-                  <span><strong>{c.name}</strong>{c.clubVerified && <span className="badge-pill strong"> Club</span>}<br />
+                  <span><strong>{c.name}</strong>{c.clubVerified && <VerifiedTick />}<br />
                     <span className="muted person-why">{c.followerCount} follower{c.followerCount === 1 ? '' : 's'}</span></span>
                 </Link>
                 {button('group', c.id, c.name)}

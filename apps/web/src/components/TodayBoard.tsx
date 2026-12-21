@@ -4,6 +4,7 @@ import { getAnnouncements, type Announcement } from '../lib/community';
 import { timeAgo } from '../lib/feed';
 import { Avatar } from './Avatar';
 import { RichText } from './RichText';
+import { VerifiedTick } from './VerifiedTick';
 
 /**
  * Today board at the top of Home (CLAUDE.md section 4.7): pinned announcements from verified offices.
@@ -46,7 +47,7 @@ export function AnnouncementCard({ a, action }: { a: Announcement; action?: Reac
       <header className="announcement-head">
         <Avatar name={a.office.name} photoUrl={a.office.photoUrl} size={32} />
         <div className="post-who">
-          <div className="post-name"><strong>{a.office.name}</strong></div>
+          <div className="post-name"><strong>{a.office.name}</strong>{a.office.verified && <VerifiedTick />}</div>
           <div className="post-meta">
             {a.urgency === 'urgent' && <span className="urgent-label">Urgent · </span>}
             <time dateTime={a.createdAt}>{timeAgo(a.createdAt)}</time>

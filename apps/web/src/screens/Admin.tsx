@@ -12,6 +12,7 @@ import { useAuth } from '../lib/auth';
 import { getEmergencyAlerts, markEmergencyHandled, type EmergencyAlert } from '../lib/emergency';
 import { REPORT_REASONS, timeAgo } from '../lib/feed';
 import { getFeedbackList, type FeedbackItem } from '../lib/feedback';
+import { VerifiedTick } from '../components/VerifiedTick';
 
 type Tab = 'reports' | 'alerts' | 'members' | 'offices' | 'feedback' | 'log';
 const errText = (err: unknown, fallback = 'That didn’t work. Try again.') => (err instanceof ApiError ? err.message : fallback);
@@ -313,7 +314,7 @@ function RoleSheet({ u, onClose, onDone }: { u: AdminUser; onClose: () => void; 
         e.preventDefault();
         setBusy(true); setError(null);
         try {
-          onDone(await grantRole(u.id, role, title.trim() || undefined, endsAt ? new Date(`${endsAt}T23:59:00`).toISOString() : undefined));
+          onDone(await grantRole(u.id, role, (role !== 'verified' && title.trim()) || undefined, endsAt ? new Date(`${endsAt}T23:59:00`).toISOString() : undefined));
         } catch (err) { setError(errText(err)); setBusy(false); }
       }}>
         <label className="field"><span>Role</span>
@@ -323,9 +324,12 @@ function RoleSheet({ u, onClose, onDone }: { u: AdminUser; onClose: () => void; 
         </label>
         {role === 'staff' && <p className="hint">Only for accounts that signed up with a staff email.</p>}
         {role === 'admin' && <p className="notice">Admins can suspend members, grant roles and see private details. Give it to very few people.</p>}
-        <label className="field"><span>Title (optional, shown on the badge)</span>
-          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder={timeBound ? 'e.g. Class rep, BSc CS Year 2' : ''} />
-        </label>
+        {role === 'verified' && <p className="hint">A tick after their name. Only after you have checked who they are.</p>}
+        {role !== 'verified' && (
+          <label className="field"><span>Title (optional, shown on the badge)</span>
+            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder={timeBound ? 'e.g. Class rep, BSc CS Year 2' : ''} />
+          </label>
+        )}
         <label className="field"><span>Ends on {timeBound ? '(end of their term of office)' : '(optional)'}</span>
           <input className="input" type="date" value={endsAt} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setEndsAt(e.target.value)} />
         </label>
@@ -359,7 +363,7 @@ function Offices() {
       {!items && !error && <p className="muted" role="status">Loading…</p>}
       {items?.map((o) => (
         <article key={o.id} className="member-card">
-          <header><strong>{o.name}</strong><span className="badge-pill">{officeTypeLabel[o.type] ?? o.type}</span>{o.verified && <span className="badge-pill strong">Official</span>}</header>
+          <header><strong>{o.name}</strong><span className="badge-pill">{officeTypeLabel[o.type] ?? o.type}</span>{o.verified && <VerifiedTick />}</header>
           {o.members.length === 0 && <p className="post-meta">No one can post for it yet.</p>}
           <ul className="role-list">
             {o.members.map((m) => (
@@ -398,7 +402,7 @@ function NewOfficeSheet({ onClose, onDone }: { onClose: () => void; onDone: () =
             {OFFICE_TYPES.map((t) => <option key={t} value={t}>{officeTypeLabel[t]}</option>)}
           </select>
         </label>
-        <p className="hint">It gets the OFFICIAL badge. Only create accounts for real offices you have checked.</p>
+        <p className="hint">It gets the verified tick. Only create accounts for real offices you have checked.</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn" disabled={!name.trim() || busy}>{busy ? 'Creating…' : 'Create'}</button>
       </form>
@@ -460,7 +464,7 @@ const ACTIONS: Record<string, string> = {
   'role.grant': 'gave a role', 'role.end': 'ended a role',
   'office.create': 'created an official account', 'office.member.add': 'added someone to an official account',
   'office.member.remove': 'removed someone from an official account',
-  'group.verify_club': 'gave a group the CLUB badge', 'group.unverify_club': 'removed a CLUB badge',
+  'group.verify_club': 'gave a club the verified tick', 'group.unverify_club': 'removed a club’s verified tick',
   'dispute.resolve': 'resolved a reg-number dispute',
   'emergency_handled': 'handled an emergency alert',
 };

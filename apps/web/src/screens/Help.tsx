@@ -32,7 +32,7 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   { q: 'What happens to my account when I graduate?',
     a: <>The university closes your student email soon after graduation. Before that, go to <Link to="/settings/personal-email">Settings → Account → Keep access after graduating</Link> and link a personal email. After graduating, choose “Graduated? Sign in with your linked personal email” on the sign-in screen.</> },
   { q: 'Is this the official university app?',
-    a: <>No. {APP_NAME} is an independent app built by students for the campus community. Official offices have verified accounts on it, marked OFFICIAL.</> },
+    a: <>No. {APP_NAME} is an independent app built by students for the campus community. Official offices have verified accounts on it, marked with a tick.</> },
   { q: 'How do I download or delete my data?',
     a: <>In <Link to="/settings/privacy">Settings → Privacy and safety</Link>, <strong>Download my data</strong> gives you a file with everything we hold about you. In <Link to="/settings/account">Settings → Account</Link>, <strong>Delete account</strong> removes your profile and logs you out everywhere. Read more in the <Link to="/privacy">privacy policy</Link>.</> },
 ];

@@ -9,6 +9,7 @@ import { loadConfig } from '../config.js';
 import type { Db } from '../db.js';
 import { decodeCursor, encodeCursor, page, CursorError } from '../paging.js';
 import { seed, seedId } from '../seed.js';
+import { badgesFor } from '../me/profile.js';
 
 describe('cursor pagination', () => {
   it('round-trips a cursor and rejects anything it did not issue', () => {
@@ -267,6 +268,14 @@ describe.skipIf(!url)('admin API (real database)', () => {
       expect((await del(`/api/admin/roles/${role.id}`)).statusCode).toBe(404);
       as('david');
       expect((await get('/api/admin/reports')).statusCode).toBe(403);
+    });
+
+    it('gives the verified tick without a title, once, and members see it as "Verified" in badges', async () => {
+      const granted = await post(`/api/admin/users/${U('brian')}/roles`, { role: 'verified', title: 'Ignored' });
+      expect(granted.statusCode).toBe(201);
+      expect(granted.json().roles.find((r: { role: string }) => r.role === 'verified').title).toBeNull();
+      expect((await post(`/api/admin/users/${U('brian')}/roles`, { role: 'verified' })).statusCode).toBe(409);
+      expect(badgesFor(['student_leader', 'verified'])).toEqual(['Student Leader', 'Verified']);
     });
 
     it('gives the Staff badge only to staff accounts, and never lets an admin remove their own admin role', async () => {

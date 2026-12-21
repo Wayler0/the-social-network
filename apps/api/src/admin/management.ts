@@ -113,11 +113,13 @@ export async function managementRoutes(app: FastifyInstance, { db, requireUser }
     if (!actor) return;
     const params = parse(idParam, req.params, reply);
     const body = params && parse(z.object({
-      role: z.enum(['staff', 'student_leader', 'club_leader', 'moderator', 'admin']),
+      role: z.enum(['staff', 'student_leader', 'club_leader', 'moderator', 'admin', 'verified']),
       title: z.string().trim().min(1).max(120).optional(),
       endsAt: z.string().datetime({ offset: true }).optional(),
     }).strict(), req.body, reply);
     if (!params || !body) return;
+    // The verified tick has no title: it is one tick, held once.
+    if (body.role === 'verified') delete body.title;
     const endsAt = body.endsAt ? new Date(body.endsAt) : null;
     if (endsAt && endsAt.getTime() <= Date.now()) return fail(reply, 400, 'invalid_input', 'endsAt: must be in the future.');
 
