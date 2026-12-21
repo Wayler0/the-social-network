@@ -31,6 +31,8 @@ const paths = {
   check: <path d="m5 12 4.5 4.5L19 7" />,
   settings: (<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></>),
   image: (<><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 9" /></>),
+  clip: <path d="m20.5 11.5-8.4 8.4a5.3 5.3 0 0 1-7.5-7.5l8.4-8.4a3.5 3.5 0 0 1 5 5l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8" />,
+  arrowUp: <path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5" />,
 } as const;
 
 export type IconName = keyof typeof paths;

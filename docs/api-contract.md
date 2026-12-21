@@ -631,5 +631,19 @@ Plain `ILIKE` for now; move to full-text search or Meilisearch if it gets slow.
 
 ---
 
+## 20. Channels ✅ (migration 034, first part)
+
+A member's own broadcast page (PK's list, 19 Dec 2026). On the server a channel is a **Group** with `kind: "channel"`: always public, only its owner posts (`posting: "admins_only"`, the owner is its only member, as admin), and people **follow** it (`PUT /api/follows/group/:id`) rather than join. One channel per member.
+
+| Endpoint | Request → Response |
+|---|---|
+| `GET /api/channels?q` | → `{ mine: Group \| null, items: Group[] }`: your channel, then the campus's other channels, most followed first (100 at most). With `q` (2–80 characters), only channels whose name or about line matches. |
+| `POST /api/channels` | `{ name (1–60), description? (≤300) }` → `201` **Group**. `409 already_has_channel` if you have one. Needs a complete profile. |
+
+- Posts: `POST /api/posts { body, imageId?, groupId: <channel> }` by the owner. A channel's posts are always announcements, so they show in followers' feeds (`GET /api/feed`) and to anyone who opens the channel (`GET /api/groups/:id/posts`). Comments, reactions, saves and reports work as for any post.
+- Channels are left out of `GET /api/groups` and the groups in search. `GET /api/search` finds them under `channels: [{ id, name, description, followerCount }]` (`type=channels` for more).
+- `PUT /api/groups/:id/membership` answers `403` for a channel (follow it instead), and the owner can't leave it.
+- Not yet: videos (2 minutes at most), audio, polls and blogs; editing or deleting a channel.
+
 ## Not built yet
 Chat, reels, map, ads, emergency button. Order for v0.2 (backend): follows ✅ → stories ✅ → club announcements ✅ → reactions ✅ → events ✅ → push ✅ → chat (end-to-end encrypted, after the library choice and an external review).

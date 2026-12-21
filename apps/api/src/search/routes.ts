@@ -15,11 +15,11 @@ export const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c
 const query = z.object({
   q: z.string().transform((s) => s.trim().replace(/\s+/g, ' ')).pipe(z.string().min(2, 'type at least 2 characters').max(80)),
   /** One kind only (a "See all" tab), or all four (the first look). */
-  type: z.enum(['all', 'people', 'groups', 'posts', 'questions']).default('all'),
+  type: z.enum(['all', 'people', 'groups', 'channels', 'posts', 'questions']).default('all'),
 }).strict();
 
 /**
- * GET /api/search?q=&type=   people, groups and clubs, posts, Ask a Senior questions (MVP item 10).
+ * GET /api/search?q=&type=   people, groups and clubs, channels, posts, Ask a Senior questions (MVP item 10).
  * The same privacy rules as everywhere else (src/visibility.ts):
  *   - never by email or registration number; only names, group names, post and question text;
  *   - own campus only; nothing blocked, hidden, deleted or suspended;
@@ -42,7 +42,7 @@ export async function searchRoutes(app: FastifyInstance, { db }: { db: Db }) {
     const want = (k: string) => q.type === 'all' || q.type === k;
     const course = (col: string) => `lower(regexp_replace(btrim(coalesce(${col}, '')), '\\s+', ' ', 'g'))`;
 
-    const [people, groups, posts, questions] = await Promise.all([
+    const [people, groups, channels, posts, questions] = await Promise.all([
       want('people') ? db.query<{ id: string; name: string; photo_url: string | null; member_type: string; course: string | null; year_of_study: number | null; roles: string[] }>(
         `with me as (select member_type, ${course('course')} as course_key, year_of_study from users where id = $1)
          select u.id, u.name, u.photo_url, u.member_type, u.course, u.year_of_study, ${activeRoles('u.id')} as roles
@@ -63,7 +63,16 @@ export async function searchRoutes(app: FastifyInstance, { db }: { db: Db }) {
            from groups g
           where ${visibleGroup('g', V)} and (g.name ilike $3 escape '\\' or g.description ilike $3 escape '\\')
             and (g.auto_type <> 'course_year' or ${isActiveMember('g.id', V)})
+            and g.kind <> 'channel'   -- channels are found in the Channels tab
           order by (g.name ilike $3 escape '\\') desc, member_count desc, g.name
+          limit ${limit}`, args) : null,
+      want('channels') ? db.query<{ id: string; name: string; description: string | null; follower_count: number }>(
+        `select g.id, g.name, g.description,
+                (select count(*) from follows f join users fu on fu.id = f.follower_id
+                  where f.target_type = 'group' and f.target_id = g.id and fu.deleted_at is null)::int as follower_count
+           from groups g
+          where g.kind = 'channel' and ${visibleGroup('g', V)} and (g.name ilike $3 escape '\\' or g.description ilike $3 escape '\\')
+          order by (g.name ilike $3 escape '\\') desc, follower_count desc, g.name
           limit ${limit}`, args) : null,
       want('posts') ? db.query<PostRow>(
         `${POST_SELECT}
@@ -85,6 +94,7 @@ export async function searchRoutes(app: FastifyInstance, { db }: { db: Db }) {
       q: q.q,
       people: people?.rows.map((u) => ({ id: u.id, name: u.name, photoUrl: u.photo_url, memberType: u.member_type, course: u.course, yearOfStudy: u.year_of_study, badges: badgesFor(u.roles) })) ?? [],
       groups: groups?.rows.map((g) => ({ id: g.id, name: g.name, description: g.description, kind: g.kind, visibility: g.visibility, clubVerified: g.club_verified, memberCount: g.member_count })) ?? [],
+      channels: channels?.rows.map((c) => ({ id: c.id, name: c.name, description: c.description, followerCount: c.follower_count })) ?? [],
       posts: posts?.rows.map(postBody) ?? [],
       questions: questions?.rows.map((x) => ({ id: x.id, body: x.body, answerCount: x.answer_count, createdAt: x.created_at.toISOString() })) ?? [],
     };

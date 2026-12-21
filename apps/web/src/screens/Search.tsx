@@ -5,17 +5,18 @@ import { Icon } from '../components/Icon';
 import { PostCard } from '../components/PostCard';
 import { DiscoverContent } from './Discover';
 import { ApiError } from '../lib/api';
+import { channelHref } from '../lib/channels';
 import { memberTypeLabel } from '../lib/profile';
 import { search, SEARCH_MIN, type SearchResult, type SearchType } from '../lib/search';
 import { isVerified, pillBadges, VerifiedTick } from '../components/VerifiedTick';
 
 const TABS: { type: SearchType; label: string }[] = [
-  { type: 'all', label: 'All' }, { type: 'people', label: 'People' }, { type: 'groups', label: 'Groups' },
+  { type: 'all', label: 'All' }, { type: 'people', label: 'People' }, { type: 'groups', label: 'Groups' }, { type: 'channels', label: 'Channels' },
   { type: 'posts', label: 'Posts' }, { type: 'questions', label: 'Questions' },
 ];
 
 /**
- * Search people, groups and clubs, posts and Ask a Senior questions (MVP item 10). Results as you
+ * Search people, groups and clubs, channels, posts and Ask a Senior questions (MVP item 10). Results as you
  * type (after a short pause). What you typed is kept in this page's history entry, not the address,
  * so Back from a result returns to it and names never appear in links.
  */
@@ -44,7 +45,7 @@ export function Search() {
   }, [term, type]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const r = result;
-  const empty = r && !r.people.length && !r.groups.length && !r.posts.length && !r.questions.length;
+  const empty = r && !r.people.length && !r.groups.length && !r.channels.length && !r.posts.length && !r.questions.length;
   const more = (t: SearchType, n: number) => type === 'all' && n >= 8 && (
     <button type="button" className="linkish search-more" onClick={() => setType(t)}>See all</button>
   );
@@ -108,6 +109,23 @@ export function Search() {
                 ))}
               </ul>
               {more('groups', r.groups.length)}
+            </section>
+          )}
+          {r.channels.length > 0 && (
+            <section aria-label="Channels">
+              {type === 'all' && <h2 className="search-section">Channels</h2>}
+              <ul className="people-list">
+                {r.channels.map((c) => (
+                  <li key={c.id} className="person-row">
+                    <Link to={channelHref(c.id)} className="person-main">
+                      <span className="group-mark" aria-hidden="true">{c.name.slice(0, 1).toUpperCase()}</span>
+                      <span><strong>{c.name}</strong>
+                        <span className="muted search-meta">Channel · {c.followerCount} {c.followerCount === 1 ? 'follower' : 'followers'}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {more('channels', r.channels.length)}
             </section>
           )}
           {r.questions.length > 0 && (

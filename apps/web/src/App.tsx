@@ -13,7 +13,8 @@ import { Compose } from './screens/Compose';
 import { EventDetail } from './screens/EventDetail';
 import { EventForm } from './screens/EventForm';
 import { Events } from './screens/Events';
-import { ChannelsComingSoon } from './screens/ChannelsComingSoon';
+import { Channels } from './screens/Channels';
+import { ChannelPage } from './screens/ChannelPage';
 import { AgreeTerms } from './screens/AgreeTerms';
 import { Search } from './screens/Search';
 import { Help } from './screens/Help';
@@ -176,6 +177,7 @@ export function App() {
           <Route path="/post/:id" element={<PostDetail />} />
           <Route path="/groups/new" element={<GroupNew />} />
           <Route path="/groups/:id" element={<GroupPage />} />
+          <Route path="/channels/:id" element={<ChannelPage />} />
           <Route path="/ask/:id" element={<AskQuestion />} />
           <Route path="/events/new" element={<EventForm />} />
           <Route path="/events/:id" element={<EventDetail />} />
@@ -185,7 +187,7 @@ export function App() {
         <Route element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="discover" element={<Navigate to="/search" replace />} />
-          <Route path="channels" element={<ChannelsComingSoon />} />
+          <Route path="channels" element={<Channels />} />
           <Route path="groups" element={<Groups />} />
           <Route path="ask" element={<Ask />} />
           <Route path="events" element={<Events />} />

@@ -108,7 +108,9 @@ export async function postRoutes(app: FastifyInstance, { config, db }: { config:
         if (g.posting === 'admins_only' && g.role !== 'admin') {
           return { ok: false, status: 403, error: 'forbidden', message: 'Only the group’s admins post here.' };
         }
-        if (body.announcement && g.kind !== 'club') {
+        // A channel's posts are its announcements: they reach its followers and anyone who opens it.
+        if (g.kind === 'channel') body.announcement = true;
+        if (body.announcement && g.kind !== 'club' && g.kind !== 'channel') {
           return { ok: false, status: 400, error: 'invalid_input', message: 'announcement: only clubs have announcements.' };
         }
         if (body.announcement && g.role !== 'admin') {

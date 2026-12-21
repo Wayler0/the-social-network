@@ -153,8 +153,9 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
             {!post.office && pillBadges(post.author.badges).length > 0 && (
               <>{pillBadges(post.author.badges).map((b) => <span key={b} className="badge-pill post-badge">{b}</span>)}<span aria-hidden="true">· </span></>
             )}
-            {post.announcement && <span className="pill announce-pill">Announcement</span>}
-            {post.group && <span>{post.announcement ? 'from' : 'in'} <Link to={`/groups/${post.group.id}`} className="post-group-link">{post.group.name}</Link> · </span>}
+            {/* A channel's posts are all announcements, so they carry no label (21 Dec 2026). */}
+            {post.announcement && post.group?.kind !== 'channel' && <span className="pill announce-pill">Announcement</span>}
+            {post.group && <span>{post.announcement ? 'from' : 'in'} <Link to={post.group.kind === 'channel' ? `/channels/${post.group.id}` : `/groups/${post.group.id}`} className="post-group-link">{post.group.name}</Link> · </span>}
             <time dateTime={post.createdAt} title={new Date(post.createdAt).toLocaleString()}>{timeAgo(post.createdAt)}</time>
             {post.editedAt && <span title={`Edited ${new Date(post.editedAt).toLocaleString()}`}> · Edited</span>}
             {post.repostOf && <span className="reposted-label"> · <Icon name="repost" size={13} /> reposted</span>}

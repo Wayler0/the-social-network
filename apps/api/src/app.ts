@@ -5,6 +5,7 @@ import { feedbackRoutes } from './feedback/routes.js';
 import { announcementRoutes } from './announcements/routes.js';
 import { authRoutes } from './auth/routes.js';
 import { groupRoutes } from './groups/routes.js';
+import { channelRoutes } from './channels/routes.js';
 import { meRoutes } from './me/routes.js';
 import { postRoutes } from './posts/routes.js';
 import { questionRoutes } from './questions/routes.js';
@@ -96,6 +97,7 @@ export function buildApp(config: Config, db: Db, deps: AppDeps = {}): FastifyIns
   app.register(postRoutes, { config, db });              // Kim — issues #22, #24
   app.register(safetyRoutes, { db });                    // Kim — issue #23
   app.register(groupRoutes, { config, db });             // Kim — issue #25
+  app.register(channelRoutes, { config, db });           // channels (PK's list, 21 Dec 2026)
   app.register(announcementRoutes, { config, db });      // Kim — issue #26
   app.register(questionRoutes, { config, db });          // Kim — issue #27
   app.register(followRoutes, { config, db });            // Kim — v0.2 follows
