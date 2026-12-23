@@ -32,7 +32,7 @@ Then check, in this order:
 2. **Email:** `docker compose --profile server exec api node dist/email/send-test.js you@student.tharaka.ac.ke`.
    Check the inbox **and the spam folder**. If it's in spam, fix SPF/DKIM before inviting anyone (`docs/email.md`).
 3. Sign in on a phone. Install the app from Settings → "Install".
-4. **First admin:** after that person has signed in once:
+4. **First admin:** after that person has signed in once (campus email, or a personal email they linked):
    `docker compose --profile server exec api node dist/admin/grant-admin.js <their email>`.
    Then give moderators their role in Admin → Members.
 5. Backups: `deploy/backup/README.md` (init, run, restore test, cron).

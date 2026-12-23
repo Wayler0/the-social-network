@@ -399,7 +399,8 @@ Code: `apps/api/src/admin/`. Everything is limited to the staff member's own cam
 - **Moderators** (role `moderator`): the report queue and hiding content.
 - **Admins** (role `admin`): everything.
 - A role counts only while it is in force, and never for a suspended or deleted account.
-- **The first admin** of a campus is made on the server, after that person has signed in once:
+- **The first admin** of a campus is made on the server, after that person has signed in once. The
+  email can be their campus email or a personal email they linked:
   `docker compose --profile server exec api node dist/admin/grant-admin.js <email>`
   (development: `npm run admin:grant -w apps/api -- <email>`).
 
