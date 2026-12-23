@@ -106,7 +106,8 @@ the deploy passes the new version and compiles once more (about 8 minutes); othe
    `/opt/nextup/env/hatua.env` (needs the commit that adds `resend` mode deployed), then
    `docker compose up -d --no-deps --force-recreate hatua-api`, and send a test:
    `docker compose exec hatua-api node dist/email/send-test.js <address>` (check spam too).
-3. **First admin:** after that person has signed in once:
+3. **First admin:** after that person has signed in once (campus email, or a personal email they
+   linked in Settings → Keep access after graduating):
    `docker compose exec hatua-api node dist/admin/grant-admin.js <email>`.
 4. **Commit** `deploy/kenet.sh` and this file (they are not in git yet).
 5. **Test a real photo upload** on the site. sharp is checked to load and make WebP inside the

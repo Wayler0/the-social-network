@@ -5,14 +5,16 @@
  *   npm run admin:grant -w apps/api -- someone@campus-domain          (development)
  *   docker compose --profile server exec api node dist/admin/grant-admin.js someone@campus-domain
  *
- * The person must have signed in once already, so their account exists. Recorded in the admin log.
+ * The person must have signed in once already, so their account exists. The email can be their
+ * campus email or a personal email they linked (Settings → Keep access after graduating), so an
+ * admin can be named by the address they keep after graduating. Recorded in the admin log.
  */
 import pg from 'pg';
 import { loadConfig } from '../config.js';
 
 const email = process.argv[2]?.trim().toLowerCase();
 if (!email || process.argv.length > 3) {
-  console.error('Usage: admin:grant <email of a member who has already signed in>');
+  console.error('Usage: admin:grant <campus or linked personal email of a member who has already signed in>');
   process.exit(2);
 }
 
@@ -32,11 +34,14 @@ try {
     `select u.id, u.campus_id, u.name, u.suspended_at,
             exists (select 1 from roles r where r.user_id = u.id and r.role = 'admin'
                      and r.starts_at <= now() and (r.ends_at is null or r.ends_at > now())) as already
-       from users u where u.email = $1 and u.deleted_at is null`,
+       from users u
+      where (u.email = $1 or u.personal_email = $1) and u.deleted_at is null
+      order by (u.email = $1) desc
+      limit 1`,
     [email],
   );
   const user = found.rows[0];
-  if (!user) throw new Error(`No member with the email ${email}. They must sign in to the app once first.`);
+  if (!user) throw new Error(`No member with the email ${email}. They must sign in to the app once first, and a personal email must be linked in Settings first.`);
   if (user.already) {
     console.log(`${user.name ?? email} is already an admin. Nothing changed.`);
   } else {
