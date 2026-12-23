@@ -8,7 +8,7 @@ import { loadMe, meBody } from './profile.js';
  *
  * Included: profile (with email and member number), account dates and any suspension, roles and
  * office memberships (history too), groups, everything they wrote (also what they deleted or what
- * moderators hid, which we still keep), likes, helpful votes, announcements they posted, whom they
+ * moderators hid, which we still keep), likes, poll answers, helpful votes, announcements they posted, whom they
  * follow and who follows them, people they blocked, reports and disputes they made, sign-in sessions, and their uploaded images.
  *
  * Not included, on purpose: reports other members made about them (protects reporters), who
@@ -51,6 +51,8 @@ export async function exportMemberData(db: Queryable, userId: string, appName: s
     'select id, post_id, body, created_at, hidden_at, deleted_at from comments where user_id = $1 order by created_at');
   const likes = await q<{ post_id: string; reaction: string; created_at: Date }>(
     'select post_id, reaction, created_at from likes where user_id = $1 order by created_at');
+  const pollVotes = await q<{ post_id: string; label: string; created_at: Date }>(
+    'select v.post_id, o.label, v.created_at from poll_votes v join poll_options o on o.id = v.option_id where v.user_id = $1 order by v.created_at');
   const saved = await q<{ post_id: string; created_at: Date }>(
     'select post_id, created_at from saved_posts where user_id = $1 order by created_at');
   const questions = await q<{ id: string; body: string; hide_name: boolean; created_at: Date; hidden_at: Date | null; deleted_at: Date | null }>(
@@ -142,6 +144,7 @@ export async function exportMemberData(db: Queryable, userId: string, appName: s
     })),
     comments: comments.map((c) => ({ id: c.id, postId: c.post_id, body: c.body, createdAt: iso(c.created_at), hiddenAt: iso(c.hidden_at), deletedAt: iso(c.deleted_at) })),
     likes: likes.map((l) => ({ postId: l.post_id, reaction: l.reaction, createdAt: iso(l.created_at) })),
+    pollAnswers: pollVotes.map((v) => ({ postId: v.post_id, answer: v.label, createdAt: iso(v.created_at) })),
     savedPosts: saved.map((s) => ({ postId: s.post_id, createdAt: iso(s.created_at) })),
     questions: questions.map((x) => ({ id: x.id, body: x.body, hideName: x.hide_name, createdAt: iso(x.created_at), hiddenAt: iso(x.hidden_at), deletedAt: iso(x.deleted_at) })),
     answers: answers.map((a) => ({ id: a.id, questionId: a.question_id, body: a.body, createdAt: iso(a.created_at), hiddenAt: iso(a.hidden_at), deletedAt: iso(a.deleted_at) })),

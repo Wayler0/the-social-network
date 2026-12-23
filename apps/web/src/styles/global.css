@@ -710,6 +710,25 @@ input[type='datetime-local'].input { min-width: 0; width: 100%; }
 .channel-bar-photo img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
 .channel-bar-photo .icon-btn { position: absolute; top: -10px; right: -10px; background: var(--raised); border-radius: 50%; }
 .channel-bar-error { margin: 0 0 6px; }
+/* Channel polls: answers as buttons; once answered, each shows its share as a soft bar. */
+.poll { display: flex; flex-direction: column; gap: 8px; margin: 10px 16px 4px; }
+.poll-option { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: var(--tap); padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--surface);
+  color: var(--accent); font-weight: 600; font-size: 15px; text-align: left; }
+.poll-option.result { border-color: var(--line); color: var(--text); }
+.poll-option.mine { border-color: var(--accent); }
+.poll-option:disabled { opacity: 1; }
+.poll-fill { position: absolute; inset: 0 auto 0 0; background: var(--violet-soft); transition: width 0.3s; }
+.poll-label, .poll-percent { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.poll-option.mine .poll-label { color: var(--violet-text); }
+.poll-percent { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.poll-foot { margin: 0; }
+.poll-foot .linkish { font-size: inherit; }
+.poll-edit { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+.poll-edit-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.poll-edit-row { display: flex; align-items: center; gap: 4px; }
+.poll-edit-row .input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px; }
+.poll-edit .linkish { align-self: flex-start; padding: 4px; }
 .channel-search { margin: 12px 16px 0; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; min-height: 44px; border-radius: 22px; background: var(--fill); color: var(--text-3); }
 .channel-search input { flex: 1; min-width: 0; height: 42px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; outline: none; }
 .channel-search input::-webkit-search-cancel-button { display: none; }

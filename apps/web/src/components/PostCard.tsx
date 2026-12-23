@@ -8,6 +8,7 @@ import { ContentMenu } from './ContentMenu';
 import { EditPostSheet } from './EditPostSheet';
 import { RepostCard } from './RepostCard';
 import { Sheet } from './Sheet';
+import { PollBox } from './PollBox';
 import { Icon } from './Icon';
 import { PhotoViewer } from './PhotoViewer';
 import { setFollowingAuthor } from '../lib/feed-store';
@@ -172,6 +173,8 @@ export function PostCard({ post, onChange, onRemoved, onBlocked, linkToPost = tr
         onClick={linkToPost ? () => { if (!window.getSelection()?.toString()) navigate(href); } : undefined}>
         <RichText text={post.body} />
       </p>}
+
+      {post.poll && <PollBox postId={post.id} poll={post.poll} showResults={isOwn} onChange={(poll) => onChange({ ...post, poll })} />}
 
       {post.repostOf && <RepostCard repost={post.repostOf} />}
 
