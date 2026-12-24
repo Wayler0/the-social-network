@@ -356,6 +356,13 @@ Mobile-first, one column, big tap targets. Bottom nav: Home, Discover, + (create
 - ~~Alumni verification: do students keep their student email after graduation?~~ **Answered 25 Nov:** no, it closes right after graduation. Alumni need a personal-email sign-in and an alumni verification route (section 5).
 - Server details: CPU, RAM, disk (SSD/HDD), OS, whole machine or VM, public IP/port forwarding, bandwidth, who has access, ICT approval.
 - Tech stack (section 12): challenge each row, then mark DECIDED. Build vs adopt (HumHub).
+- **Unstructured database (raised 11 Dec 2026, not decided):** the team wants one for logs and analytics events, flexible content, files and media, and chat messages. Which one is open. Options: Postgres `jsonb` (already used in 4 tables, no new service), MinIO for files (already planned), or a separate document database such as MongoDB (another service to back up, patch and secure; SSPL licence). It must be self-hosted on the campus server, and chat data must stay ciphertext only (section 12).
+- **Team suggestion (11 Dec 2026, not decided): don't store chats on the server, keep them on the user's phone.** This matches the E2E plan (sections 6 and 13: the server relays ciphertext and deletes it once delivered; history lives on devices). What it does not solve:
+  - **Offline recipients:** the server still needs a short-lived queue until the other phone comes online; phone-to-phone (WebRTC) only works when both are online and often fails on mobile networks.
+  - **Not stored ≠ private:** with TLS only, the server sees plaintext while relaying. Only E2E stops that, so the DECIDED post-quantum E2E rule, library choice and security review still apply.
+  - **Fragile phone storage (PWA/IndexedDB):** clearing site data or uninstalling wipes chats; iPhone Safari deletes site data after 7 days unused unless installed to the home screen; a new or second device starts empty unless we build the encrypted key/history backup.
+  - **Unchanged:** reporting from the reporter's device with a franking tag; message requests, block, under-18 and staff rules (section 6).
+  - **Before 20 Dec?** Only as an interim (TLS relay, deleted on delivery, stored on phones), which breaks the E2E decision and must be labelled "Not stored on our servers. Not end-to-end encrypted yet." Tight with 2 building days (18–19 Dec). Otherwise chat stays in January (DECIDED 26 Nov).
 - ~~Reels in MVP or second release~~ **DECIDED 12 Nov:** not built in v0.1. The Reels tab stays in the bottom nav and opens a "Coming soon" screen (short line on what Reels will be, no fake content, no upload).
 - Who moderates, and response time (especially for urgent/emergency reports).
 - Ad prices and how advertisers pay (outside the app).
